@@ -257,9 +257,10 @@
         await render(json);
         setStatus('');
       } else if (res.status === 429) {
+        // the server states the limit of the endpoint that was hit (e.g. 120 per minute for analyze)
         const wait = res.headers.get('Retry-After');
-        setStatus('Too many requests from your network (limit: 30 per minute). Please wait' +
-          (wait ? ' about ' + wait + ' s' : ' a moment') + ' and try again.', 'error');
+        setStatus((json && json.error ? json.error.replace(/ Please wait a moment\.$/, '') : 'Too many requests.') +
+          ' Please wait' + (wait ? ' about ' + wait + ' s' : ' a moment') + ' and try again.', 'error');
       } else if (res.status === 400 && json && json.error) {
         setStatus(json.error, 'error');
       } else {
