@@ -1892,3 +1892,32 @@ textarea.form-input::-webkit-resizer { display: none; }
   .timeline-text { max-width: 700px; }
 
 }
+
+
+/*-----------------------------------*\
+  #TOOLS (toplama demo)
+\*-----------------------------------*/
+
+.tools-text {
+  color: var(--light-gray);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-300);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.tools-result {
+  margin-top: 20px;
+  color: var(--white-2);
+  font-size: var(--fs-5);
+  min-height: 1.6em;
+}
+
+.tools-result.ok { color: var(--orange-yellow-crayola); }
+
+.tools-result.hata { color: var(--bittersweet-shimmer); }
+
+@media (min-width: 580px) {
+  .tools .input-wrapper { grid-template-columns: 1fr 1fr; }
+  .tools .form-btn { width: max-content; margin-left: auto; }
+}

@@ -185,6 +185,10 @@
             <button class="navbar-link" data-nav-link>Contact</button>
           </li>
 
+          <li class="navbar-item">
+            <button class="navbar-link" data-nav-link>Tools</button>
+          </li>
+
         </ul>
 
       </nav>
@@ -1335,6 +1339,47 @@
 
       </article>
 
+
+      <!--
+        - #TOOLS
+      -->
+
+      <article class="tools" data-page="tools">
+
+        <header>
+          <h2 class="h2 article-title">Tools</h2>
+        </header>
+
+        <section class="tools-demo">
+
+          <h3 class="h3 form-title">Toplama demo</h3>
+
+          <p class="tools-text">
+            Bu form, ev sunucumda çalışan küçük bir API'yi çağırır.
+            İki sayı girin; toplam sunucuda hesaplanır.
+          </p>
+
+          <form class="form" data-toplama-form>
+
+            <div class="input-wrapper">
+              <input type="text" inputmode="decimal" name="a" class="form-input" placeholder="Birinci sayı" aria-label="Birinci sayı" required autocomplete="off">
+
+              <input type="text" inputmode="decimal" name="b" class="form-input" placeholder="İkinci sayı" aria-label="İkinci sayı" required autocomplete="off">
+            </div>
+
+            <button class="form-btn" type="submit" data-toplama-btn>
+              <ion-icon name="add-circle-outline"></ion-icon>
+              <span>Topla</span>
+            </button>
+
+          </form>
+
+          <p class="tools-result" data-toplama-sonuc aria-live="polite"></p>
+
+        </section>
+
+      </article>
+
     </div>
 
   </main>
@@ -1344,6 +1389,7 @@
     - custom js link
   -->
   <script src="./assets/js/script.js"></script>
+  <script src="./assets/js/tools.js"></script>
 
   <!--
     - ionicon link
