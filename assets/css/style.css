@@ -1918,6 +1918,278 @@ textarea.form-input::-webkit-resizer { display: none; }
 .tools-result.hata { color: var(--bittersweet-shimmer); }
 
 @media (min-width: 580px) {
-  .tools .input-wrapper { grid-template-columns: 1fr 1fr; }
-  .tools .form-btn { width: max-content; margin-left: auto; }
+  .tools-demo .input-wrapper { grid-template-columns: 1fr 1fr; }
+  .tools-demo .form-btn { width: max-content; margin-left: auto; }
+}
+
+
+/*-----------------------------------*\
+  #TOOLS (statistics playground)
+\*-----------------------------------*/
+
+.stats-playground {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 1px solid var(--jet);
+}
+
+.stats-source {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stats-tab {
+  color: var(--light-gray-70);
+  font-size: var(--fs-6);
+  padding: 8px 16px;
+  border: 1px solid var(--jet);
+  border-radius: 12px;
+  transition: var(--transition-1);
+}
+
+.stats-tab:hover { color: var(--light-gray); }
+
+.stats-tab.active {
+  color: var(--orange-yellow-crayola);
+  border-color: var(--orange-yellow-crayola);
+}
+
+.stats-panel[hidden] { display: none; }
+
+.stats-params,
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.stats-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.stats-params .stats-field,
+.stats-row .stats-field { margin-bottom: 0; }
+
+.stats-label {
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+}
+
+.stats-label output { color: var(--orange-yellow-crayola); }
+
+.stats-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stats-inline .form-input { flex: 1; min-width: 0; }
+
+.stats-playground .form-input { padding: 10px 14px; }
+
+.stats-playground select.form-input {
+  background: var(--eerie-black-2);
+  color: var(--white-2);
+  cursor: pointer;
+}
+
+.stats-playground select.form-input option { background: var(--eerie-black-2); }
+
+.stats-num { flex: 0 0 90px !important; }
+
+.stats-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--orange-yellow-crayola);
+  cursor: pointer;
+}
+
+.stats-range:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.stats-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stats-check input { accent-color: var(--orange-yellow-crayola); }
+
+.stats-textarea {
+  min-height: 110px;
+  resize: vertical;
+  font-family: monospace;
+}
+
+.stats-btn {
+  width: max-content;
+  text-transform: none;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+
+.stats-status {
+  min-height: 1.6em;
+  margin: 5px 0 15px;
+  color: var(--light-gray-70);
+  font-size: var(--fs-6);
+}
+
+.stats-status.error { color: var(--bittersweet-shimmer); }
+
+.stats-plots {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  margin-bottom: 25px;
+  transition: opacity var(--transition-1);
+}
+
+.stats-plots.loading { opacity: 0.55; }
+
+.stats-plot {
+  min-height: 320px;
+  min-width: 0;
+  border: 1px solid var(--jet);
+  border-radius: 14px;
+  padding: 5px;
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+}
+
+.stats-tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+/* sonuç alanı ilk başarılı yanıta kadar gizli (sunucu kapalıysa boş kutular görünmesin) */
+.stats-playground:not(.has-results) .stats-plots,
+.stats-playground:not(.has-results) .stats-tables,
+.stats-playground:not(.has-results) [data-stats-download] { display: none; }
+
+.stats-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  column-gap: 25px;
+  font-size: var(--fs-7);
+}
+
+.stats-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--jet);
+}
+
+.stats-kv dt { color: var(--light-gray-70); font-weight: var(--fw-300); }
+
+.stats-kv dd { color: var(--light-gray); text-align: right; }
+
+.stats-subtitle {
+  color: var(--white-2);
+  margin-bottom: 10px;
+}
+
+.stats-table-wrap { overflow-x: auto; }
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-7);
+  color: var(--light-gray);
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--jet);
+  text-align: right;
+  font-weight: var(--fw-300);
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.stats-table th[scope="row"] {
+  text-align: left;
+  color: var(--light-gray-70);
+}
+
+.stats-table thead th {
+  color: var(--light-gray-70);
+  font-weight: var(--fw-500);
+}
+
+.stats-fit-table .best th,
+.stats-fit-table .best td { color: var(--orange-yellow-crayola); }
+
+.stats-params-cell { text-align: left !important; }
+
+.stats-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: var(--fw-500);
+}
+
+.stats-badge.good { background: hsla(140, 45%, 40%, 0.25); color: hsl(140, 50%, 65%); }
+
+.stats-badge.bad { background: hsla(0, 43%, 51%, 0.25); color: hsl(0, 70%, 72%); }
+
+.stats-notes {
+  margin-top: 10px;
+  color: var(--light-gray-70);
+  font-size: var(--fs-8);
+  line-height: 1.6;
+}
+
+.stats-notes li { list-style: disc inside; }
+
+.stats-empty { color: var(--light-gray-70); font-size: var(--fs-7); }
+
+@media (min-width: 580px) {
+  .stats-params,
+  .stats-row { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1024px) {
+  .stats-plots { grid-template-columns: 1fr 1fr; }
+  .stats-plot-wide { grid-column: 1 / -1; }
+}
+
+/* dar ekranda fit tablosu: her aile bir kart */
+@media (max-width: 579px) {
+  .stats-fit-table thead { display: none; }
+  .stats-fit-table tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--jet);
+  }
+  .stats-fit-table th,
+  .stats-fit-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border: none;
+    padding: 3px 4px;
+    white-space: normal;
+  }
+  .stats-fit-table th[scope="row"] { font-weight: var(--fw-500); }
+  .stats-fit-table td::before {
+    content: attr(data-label);
+    color: var(--light-gray-70);
+  }
+  .stats-params-cell { flex-direction: column; gap: 2px !important; text-align: right !important; }
+  .stats-params-cell::before { margin-bottom: 2px; }
+  .stats-params-cell div { text-align: right; }
 }

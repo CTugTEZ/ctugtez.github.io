@@ -1376,6 +1376,128 @@
 
         </section>
 
+
+        <section class="stats-playground" data-stats data-stats-api="https://ctt-macair.tailba04ff.ts.net/istatistik">
+
+          <h3 class="h3 form-title">Statistics playground</h3>
+
+          <p class="tools-text">
+            Generate a random sample or paste your own numbers. My home server computes descriptive
+            statistics, fits distributions by maximum likelihood (with standard errors, AIC/BIC) and runs a
+            Kolmogorov&ndash;Smirnov test. Sliders update the results automatically.
+          </p>
+
+          <div class="stats-source" role="group" aria-label="Data source">
+            <button type="button" class="stats-tab active" data-stats-source="generate" aria-pressed="true">Generate</button>
+            <button type="button" class="stats-tab" data-stats-source="paste" aria-pressed="false">Paste your data</button>
+          </div>
+
+          <div class="stats-panel" data-stats-panel="generate">
+
+            <label class="stats-field">
+              <span class="stats-label">Distribution</span>
+              <select class="form-input" data-stats-dist>
+                <option value="normal">Normal</option>
+                <option value="uniform">Uniform</option>
+                <option value="exponential">Exponential</option>
+                <option value="lognormal">Lognormal</option>
+                <option value="poisson">Poisson</option>
+                <option value="gamma">Gamma</option>
+              </select>
+            </label>
+
+            <div class="stats-params" data-stats-params></div>
+
+            <div class="stats-row">
+              <label class="stats-field">
+                <span class="stats-label">Sample size N (max 100,000)</span>
+                <input type="number" class="form-input" min="5" max="100000" step="1" value="1000" data-stats-n>
+              </label>
+
+              <div class="stats-field">
+                <label class="stats-label" for="stats-seed">Seed</label>
+                <div class="stats-inline">
+                  <input type="number" class="form-input" id="stats-seed" min="0" max="4294967295" step="1" data-stats-seed>
+                  <button type="button" class="form-btn stats-btn" data-stats-newseed>
+                    <ion-icon name="shuffle-outline"></ion-icon>
+                    <span>New seed</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="stats-panel" data-stats-panel="paste" hidden>
+
+            <label class="stats-field">
+              <span class="stats-label">Your numbers (separated by commas, spaces or new lines; 5&ndash;100,000 values)</span>
+              <textarea class="form-input stats-textarea" rows="5" spellcheck="false" placeholder="2.1, 3.4, 1.9, 5.6, 4.4, 3.3 ..." data-stats-paste></textarea>
+            </label>
+
+            <button type="button" class="form-btn stats-btn" data-stats-analyze-paste>
+              <ion-icon name="analytics-outline"></ion-icon>
+              <span>Analyze pasted data</span>
+            </button>
+
+          </div>
+
+          <div class="stats-row">
+            <div class="stats-field">
+              <span class="stats-label">Histogram bins: <output data-stats-bins-out>auto</output></span>
+              <div class="stats-inline">
+                <input type="range" class="stats-range" min="5" max="200" step="1" value="30" disabled aria-label="Number of bins" data-stats-bins>
+                <label class="stats-check">
+                  <input type="checkbox" checked data-stats-bins-auto>
+                  <span>Auto (Freedman&ndash;Diaconis)</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="stats-field">
+              <span class="stats-label">Fit family</span>
+              <select class="form-input" data-stats-fit>
+                <option value="auto">Auto (all families, ranked by AIC)</option>
+                <option value="normal">Normal</option>
+                <option value="uniform">Uniform</option>
+                <option value="exponential">Exponential</option>
+                <option value="lognormal">Lognormal</option>
+                <option value="poisson">Poisson</option>
+                <option value="gamma">Gamma</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="stats-status" data-stats-status aria-live="polite"></p>
+
+          <div class="stats-plots" data-stats-results>
+            <div class="stats-plot stats-plot-wide" data-stats-plot="hist"></div>
+            <div class="stats-plot" data-stats-plot="qq"></div>
+            <div class="stats-plot" data-stats-plot="index"></div>
+          </div>
+
+          <div class="stats-tables">
+
+            <div>
+              <h4 class="h4 stats-subtitle">Descriptive statistics</h4>
+              <dl class="stats-kv-grid" data-stats-table></dl>
+            </div>
+
+            <div>
+              <h4 class="h4 stats-subtitle">Distribution fit (MLE)</h4>
+              <div class="stats-table-wrap" data-stats-fits></div>
+              <ul class="stats-notes" data-stats-notes></ul>
+            </div>
+
+          </div>
+
+          <button type="button" class="form-btn stats-btn" disabled data-stats-download>
+            <ion-icon name="download-outline"></ion-icon>
+            <span>Download data as CSV</span>
+          </button>
+
+        </section>
+
       </article>
 
     </div>
@@ -1388,6 +1510,7 @@
   -->
   <script src="./assets/js/script.js"></script>
   <script src="./assets/js/tools.js"></script>
+  <script src="./assets/js/statistics.js"></script>
 
   <!--
     - ionicon link
