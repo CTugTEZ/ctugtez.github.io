@@ -2228,3 +2228,52 @@ textarea.form-input::-webkit-resizer { display: none; }
 }
 
 .form-note a { color: var(--orange-yellow-crayola); }
+
+/* publications: equal, compact cards */
+.project-item > a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.project-meta {
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-300);
+  margin: 0 10px 6px;
+}
+
+.project-year {
+  display: inline;
+  color: var(--orange-yellow-crayola);
+  font-weight: var(--fw-500);
+}
+
+/* every card image has the same shape, so rows line up */
+.project-item .project-img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.project-item .project-title {
+  text-transform: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.project-item .project-text {
+  color: var(--light-gray-70);
+  font-size: var(--fs-7);
+  font-weight: var(--fw-300);
+  line-height: 1.6;
+  margin: 0 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.filter-list { flex-wrap: wrap; row-gap: 10px; }
