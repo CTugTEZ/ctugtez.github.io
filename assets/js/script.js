@@ -137,6 +137,23 @@ for (let i = 0; i < formInputs.length; i++) {
   });
 }
 
+// send: open the visitor's mail app with the message filled in
+if (form) {
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!form.checkValidity()) return;
+    const to = form.getAttribute("action").replace(/^mailto:/, "");
+    const name = form.elements.fullname.value.trim();
+    const from = form.elements.email.value.trim();
+    const message = form.elements.message.value.trim();
+    const subject = "Website message from " + name;
+    const body = message + "\n\n— " + name + " <" + from + ">";
+    window.location.href = "mailto:" + to +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+  });
+}
+
 
 
 // page navigation variables

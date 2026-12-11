@@ -2193,3 +2193,38 @@ textarea.form-input::-webkit-resizer { display: none; }
   .stats-params-cell::before { margin-bottom: 2px; }
   .stats-params-cell div { text-align: right; }
 }
+
+
+
+/*-----------------------------------*\
+  #SITE TWEAKS (2026-12)
+\*-----------------------------------*/
+
+/* show the full email address instead of an ellipsis */
+.contact-info a[href^="mailto:"] {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+/* ASELSAN's logo is dark blue: render it light so it is visible on the dark theme */
+.clients-item img[src*="aselsan"],
+.clients-item img[src*="aselsan"]:hover {
+  filter: brightness(0) invert(1);
+  opacity: 0.75;
+}
+
+.clients-item img[src*="aselsan"]:hover { opacity: 1; }
+
+/* skills & tools list */
+.skill .skills-title { margin-bottom: 20px; }
+
+/* contact form note */
+.form-note {
+  color: var(--light-gray-70);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-300);
+  margin-bottom: 20px;
+}
+
+.form-note a { color: var(--orange-yellow-crayola); }
