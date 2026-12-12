@@ -1,5 +1,16 @@
 'use strict';
 
+const TR = (document.documentElement.lang || '').startsWith('tr');
+
+/* ------------------------------------------------------------ language switch: remember the visitor's choice */
+document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+  a.addEventListener('click', function () {
+    try { localStorage.setItem('lang', a.getAttribute('hreflang')); } catch (_) { /* storage blocked */ }
+    // keep the visitor in the same section
+    if (location.hash) a.href = a.getAttribute('href').split('#')[0] + location.hash;
+  });
+});
+
 /* ------------------------------------------------------------ publication filters */
 (function () {
   const buttons = document.querySelectorAll('[data-filter-btn]');
@@ -18,9 +29,10 @@
     groups.forEach(function (g) { g.hidden = !g.querySelector('[data-filter-item]:not([hidden])'); });
     buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.value === value ? 'true' : 'false'); });
     if (count) {
+      const unit = TR ? ' yayın' : ' papers';
       count.textContent = value === 'all'
-        ? items.length + ' papers'
-        : shown + ' of ' + items.length + ' papers';
+        ? items.length + unit
+        : shown + (TR ? ' / ' : ' of ') + items.length + unit;
     }
   }
 
@@ -48,7 +60,7 @@
     const name = form.elements.fullname.value.trim();
     const from = form.elements.email.value.trim();
     const message = form.elements.message.value.trim();
-    const subject = 'Website message from ' + name;
+    const subject = (TR ? 'Web sitesinden mesaj: ' : 'Website message from ') + name;
     const body = message + '\n\n— ' + name + ' <' + from + '>';
     window.location.href = 'mailto:' + to +
       '?subject=' + encodeURIComponent(subject) +

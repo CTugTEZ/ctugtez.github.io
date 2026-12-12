@@ -5,6 +5,10 @@
   const API = 'https://ctt-macair.tailba04ff.ts.net/api/add';
   const ZAMAN_ASIMI_MS = 8000;
 
+  const TR = (document.documentElement.lang || '').startsWith('tr');
+  const CEVRIMDISI = TR ? 'Sunucu şu an çevrimdışı. Lütfen daha sonra tekrar deneyin.'
+                        : 'The server is currently offline. Please try again later.';
+
   const form = document.querySelector('[data-toplama-form]');
   if (!form) return;
   const btn = form.querySelector('[data-toplama-btn]');
@@ -21,7 +25,7 @@
     const iptal = new AbortController();
     const zamanlayici = setTimeout(() => iptal.abort(), ZAMAN_ASIMI_MS);
     btn.disabled = true;
-    goster('Hesaplanıyor…');
+    goster(TR ? 'Hesaplanıyor…' : 'Computing…');
     try {
       const r = await fetch(API + '?' + q, { signal: iptal.signal });
       let j = null;
@@ -31,10 +35,10 @@
       } else if (r.status === 400 && j && j.hata) {
         goster(j.hata, 'hata');
       } else {
-        goster('Sunucu şu an çevrimdışı. Lütfen daha sonra tekrar deneyin.', 'hata');
+        goster(CEVRIMDISI, 'hata');
       }
     } catch (_) {
-      goster('Sunucu şu an çevrimdışı. Lütfen daha sonra tekrar deneyin.', 'hata');
+      goster(CEVRIMDISI, 'hata');
     } finally {
       clearTimeout(zamanlayici);
       btn.disabled = false;

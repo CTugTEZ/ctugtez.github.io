@@ -5,15 +5,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cihan Tuğrul Tezcan, PhD — Observational Astronomer</title>
+  <script>
+    (function () {
+      var pick = null;
+      try { pick = localStorage.getItem('lang'); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      if (/[?&]lang=en\b/.test(location.search)) return;
+      if (pick === 'tr' || (!pick && /^tr\b/i.test(nav))) location.replace('./tr/' + location.hash);
+    })();
+  </script>
   <meta name="description" content="Observational astronomer at Kandilli Observatory, Boğaziçi University. Exoplanet transit timing, atmospheric turbulence, adaptive optics and observatory instrumentation.">
   <meta name="author" content="Cihan Tuğrul Tezcan">
   <meta name="theme-color" content="#EEF1F4">
   <link rel="canonical" href="https://ctugtez.github.io/">
+  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/">
+  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/">
+  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/">
 
   <meta property="og:type" content="profile">
+  <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
   <meta property="og:title" content="Cihan Tuğrul Tezcan, PhD — Observational Astronomer">
-  <meta property="og:description" content="Kandilli Observatory, Boğaziçi University. Exoplanet timing, atmospheric turbulence, adaptive optics and instrumentation.">
+  <meta property="og:description" content="Observational astronomer at Kandilli Observatory, Boğaziçi University. Exoplanet transit timing, atmospheric turbulence, adaptive optics and observatory instrumentation.">
   <meta property="og:url" content="https://ctugtez.github.io/">
   <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
   <meta name="twitter:card" content="summary">
@@ -24,7 +37,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=2026121201">
+  <link rel="stylesheet" href="./assets/css/site.css?v=2026121202">
 </head>
 
 <body>
@@ -43,6 +56,10 @@
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
+      <ul class="lang" aria-label="Language">
+        <li><a href="./" hreflang="en" lang="en" data-lang-link aria-current="page" title="English">EN</a></li>
+        <li><a href="./tr/" hreflang="tr" lang="tr" data-lang-link title="Türkçe">TR</a></li>
+      </ul>
     </div>
   </header>
 
@@ -128,11 +145,11 @@
             <a href="https://orcid.org/0000-0003-2253-9499" target="_blank" rel="noopener">ORCID</a>.</p>
           <div class="filters" role="group" aria-label="Filter publications by topic">
             <button type="button" class="chip" data-filter-btn data-value="all" aria-pressed="true">All</button>
-          <button type="button" class="chip" data-filter-btn data-value="exoplanets" aria-pressed="false">Exoplanets</button>
-          <button type="button" class="chip" data-filter-btn data-value="binary stars" aria-pressed="false">Binary Stars</button>
-          <button type="button" class="chip" data-filter-btn data-value="solar system" aria-pressed="false">Solar System</button>
-          <button type="button" class="chip" data-filter-btn data-value="turbulence &amp; ao" aria-pressed="false">Turbulence &amp; AO</button>
-          <button type="button" class="chip" data-filter-btn data-value="instrumentation &amp; software" aria-pressed="false">Instrumentation &amp; Software</button>
+            <button type="button" class="chip" data-filter-btn data-value="exoplanets" aria-pressed="false">Exoplanets</button>
+            <button type="button" class="chip" data-filter-btn data-value="binary stars" aria-pressed="false">Binary Stars</button>
+            <button type="button" class="chip" data-filter-btn data-value="solar system" aria-pressed="false">Solar System</button>
+            <button type="button" class="chip" data-filter-btn data-value="turbulence &amp; ao" aria-pressed="false">Turbulence &amp; AO</button>
+            <button type="button" class="chip" data-filter-btn data-value="instrumentation &amp; software" aria-pressed="false">Instrumentation &amp; Software</button>
           </div>
           <p class="pub-count" data-pub-count aria-live="polite">25 papers</p>
         </div>
@@ -568,24 +585,24 @@
 
           <section class="tools-demo">
 
-          <h3 class="h3 form-title">Toplama demo</h3>
+          <h3 class="h3 form-title">Addition demo</h3>
 
           <p class="tools-text">
-            Bu form, ev sunucumda çalışan küçük bir API'yi çağırır.
-            İki sayı girin; toplam sunucuda hesaplanır.
+            This form calls a small API on my home server.
+            Enter two numbers and the server adds them.
           </p>
 
           <form class="form" data-toplama-form>
 
             <div class="input-wrapper">
-              <input type="text" inputmode="decimal" name="a" class="form-input" placeholder="Birinci sayı" aria-label="Birinci sayı" required autocomplete="off">
+              <input type="text" inputmode="decimal" name="a" class="form-input" placeholder="First number" aria-label="First number" required autocomplete="off">
 
-              <input type="text" inputmode="decimal" name="b" class="form-input" placeholder="İkinci sayı" aria-label="İkinci sayı" required autocomplete="off">
+              <input type="text" inputmode="decimal" name="b" class="form-input" placeholder="Second number" aria-label="Second number" required autocomplete="off">
             </div>
 
             <button class="form-btn" type="submit" data-toplama-btn>
               <ion-icon name="add-circle-outline"></ion-icon>
-              <span>Topla</span>
+              <span>Add</span>
             </button>
 
           </form>
@@ -608,7 +625,7 @@
               <div><dt>Phone</dt><dd><a href="tel:+905438612852">+90 543 861 28 52</a></dd></div>
               <div><dt>Address</dt><dd><address>Kandilli Observatory, Boğaziçi University<br>Çengelköy, Üsküdar, Istanbul, Türkiye</address></dd></div>
             </dl>
-            <iframe class="map" src="https://www.google.com/maps?q=Kandilli+Observatory,+%C3%9Csk%C3%BCdar,+Istanbul&amp;output=embed" title="Map of Kandilli Observatory" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe class="map" src="https://www.google.com/maps?q=Kandilli+Observatory,+%C3%9Csk%C3%BCdar,+Istanbul&amp;output=embed&amp;hl=en" title="Map of Kandilli Observatory" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div>
 
           <form class="form contact-form" action="mailto:cihantugrul.tezcan@bogazici.edu.tr" method="post" enctype="text/plain" data-form>
@@ -634,9 +651,9 @@
     </div>
   </footer>
 
-  <script src="./assets/js/script.js?v=2026121201"></script>
-  <script src="./assets/js/tools.js?v=2026121201"></script>
-  <script src="./assets/js/statistics.js?v=2026121201"></script>
+  <script src="./assets/js/script.js?v=2026121202"></script>
+  <script src="./assets/js/tools.js?v=2026121202"></script>
+  <script src="./assets/js/statistics.js?v=2026121202"></script>
   <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
   <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
 
