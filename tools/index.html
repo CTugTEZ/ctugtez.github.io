@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tools — Cihan Tuğrul Tezcan</title>
+  <script>
+    (function () {
+      if (/[?&]lang=en\b/.test(location.search)) return;
+      var pick = null;
+      try { pick = localStorage.getItem('lang'); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      if (pick === 'tr' || (!pick && /^tr\b/i.test(nav))) location.replace('/tr' + location.pathname + location.hash);
+    })();
+  </script>
+  <meta name="description" content="Interactive tools that run live on a home server.">
+  <meta name="author" content="Cihan Tuğrul Tezcan">
+  <meta name="theme-color" content="#EEF1F4">
+  <link rel="canonical" href="https://ctugtez.github.io/tools/">
+  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/tools/">
+  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/tools/">
+  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/tools/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
+  <meta property="og:title" content="Tools — Cihan Tuğrul Tezcan">
+  <meta property="og:description" content="Interactive tools that run live on a home server.">
+  <meta property="og:url" content="https://ctugtez.github.io/tools/">
+  <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026121203">
+</head>
+
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-name" href="/">C. T. Tezcan</a>
+      <nav aria-label="Sections">
+        <ul class="nav">
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#publications">Publications</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#tools" aria-current="page">Tools</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language">
+        <li><a href="/tools/" hreflang="en" lang="en" data-lang-link aria-current="page" title="English">EN</a></li>
+        <li><a href="/tr/tools/" hreflang="tr" lang="tr" data-lang-link title="Türkçe">TR</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="/">Home</a></p>
+      <div class="body">
+        <h1 class="page-title">Tools</h1>
+        <p class="page-intro">Interactive tools that run live on my home server. If the server is offline, a tool says so.</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body">
+          <ul class="tool-list tool-list-big">
+            <li>
+              <a class="tool-link" href="/tools/statistics/">Statistics playground</a>
+              <p>Generate or paste data; my home server computes descriptive statistics, fits distributions and runs a Kolmogorov–Smirnov test.</p>
+            </li>
+          </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Cihan Tuğrul Tezcan</p>
+      <a href="/gizlilik/">Privacy</a>
+    </div>
+  </footer>
+
+  <script src="/assets/js/script.js?v=2026121203"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,125 @@
+<!--tool
+{
+  "slug": "statistics",
+  "order": 10,
+  "title": ["Statistics playground", "İstatistik aracı"],
+  "summary": ["Generate or paste data; my home server computes descriptive statistics, fits distributions and runs a Kolmogorov–Smirnov test.",
+              "Veri üretin ya da yapıştırın; ev sunucum betimsel istatistikleri hesaplar, dağılım uyarlar ve Kolmogorov–Smirnov testi uygular."],
+  "intro": ["Generate a random sample or paste your own numbers. My home server computes descriptive statistics, fits distributions by maximum likelihood (with standard errors, AIC/BIC) and runs a Kolmogorov–Smirnov test. Sliders update the results automatically.",
+            "Rastgele bir örneklem üretin ya da kendi sayılarınızı yapıştırın. Ev sunucum betimsel istatistikleri hesaplar, dağılımları en çok olabilirlik yöntemiyle uyarlar (standart hatalar ve AIC/BIC ile) ve Kolmogorov–Smirnov testi uygular. Kaydırıcılar sonuçları anında günceller."],
+  "scripts": ["statistics.js"],
+  "ionicons": true
+}
+-->
+<section class="stats-playground" data-stats data-stats-api="https://ctt-macair.tailba04ff.ts.net/istatistik">
+
+          <div class="stats-source" role="group" aria-label="{{Data source||Veri kaynağı}}">
+            <button type="button" class="stats-tab active" data-stats-source="generate" aria-pressed="true">{{Generate||Üret}}</button>
+            <button type="button" class="stats-tab" data-stats-source="paste" aria-pressed="false">{{Paste your data||Kendi verini yapıştır}}</button>
+          </div>
+
+          <div class="stats-panel" data-stats-panel="generate">
+
+            <label class="stats-field">
+              <span class="stats-label">{{Distribution||Dağılım}}</span>
+              <select class="form-input" data-stats-dist>
+                <option value="normal">Normal</option>
+                <option value="uniform">{{Uniform||Düzgün}}</option>
+                <option value="exponential">{{Exponential||Üstel}}</option>
+                <option value="lognormal">{{Lognormal||Log-normal}}</option>
+                <option value="poisson">Poisson</option>
+                <option value="gamma">Gamma</option>
+              </select>
+            </label>
+
+            <div class="stats-params" data-stats-params></div>
+
+            <div class="stats-row">
+              <label class="stats-field">
+                <span class="stats-label">{{Sample size N (max 100,000)||Örneklem büyüklüğü N (en fazla 100.000)}}</span>
+                <input type="number" class="form-input" min="5" max="100000" step="1" value="1000" data-stats-n>
+              </label>
+
+              <div class="stats-field">
+                <label class="stats-label" for="stats-seed">{{Seed||Tohum}}</label>
+                <div class="stats-inline">
+                  <input type="number" class="form-input" id="stats-seed" min="0" max="4294967295" step="1" data-stats-seed>
+                  <button type="button" class="form-btn stats-btn" data-stats-newseed>
+                    <ion-icon name="shuffle-outline"></ion-icon>
+                    <span>{{New seed||Yeni tohum}}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="stats-panel" data-stats-panel="paste" hidden>
+
+            <label class="stats-field">
+              <span class="stats-label">{{Your numbers (separated by commas, spaces or new lines; 5&ndash;100,000 values)||Sayılarınız (virgül, boşluk ya da yeni satırla ayrılmış; 5&ndash;100.000 değer)}}</span>
+              <textarea class="form-input stats-textarea" rows="5" spellcheck="false" placeholder="2.1, 3.4, 1.9, 5.6, 4.4, 3.3 ..." data-stats-paste></textarea>
+            </label>
+
+            <button type="button" class="form-btn stats-btn" data-stats-analyze-paste>
+              <ion-icon name="analytics-outline"></ion-icon>
+              <span>{{Analyze pasted data||Yapıştırılan veriyi analiz et}}</span>
+            </button>
+
+          </div>
+
+          <div class="stats-row">
+            <div class="stats-field">
+              <span class="stats-label">{{Histogram bins||Histogram aralık sayısı}}: <output data-stats-bins-out>{{auto||otomatik}}</output></span>
+              <div class="stats-inline">
+                <input type="range" class="stats-range" min="5" max="200" step="1" value="30" disabled aria-label="{{Number of bins||Aralık sayısı}}" data-stats-bins>
+                <label class="stats-check">
+                  <input type="checkbox" checked data-stats-bins-auto>
+                  <span>{{Auto||Otomatik}} (Freedman&ndash;Diaconis)</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="stats-field">
+              <span class="stats-label">{{Fit family||Uyum ailesi}}</span>
+              <select class="form-input" data-stats-fit>
+                <option value="auto">{{Auto (all families, ranked by AIC)||Otomatik (tüm aileler, AIC’ye göre sıralı)}}</option>
+                <option value="normal">Normal</option>
+                <option value="uniform">{{Uniform||Düzgün}}</option>
+                <option value="exponential">{{Exponential||Üstel}}</option>
+                <option value="lognormal">{{Lognormal||Log-normal}}</option>
+                <option value="poisson">Poisson</option>
+                <option value="gamma">Gamma</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="stats-status" data-stats-status aria-live="polite"></p>
+
+          <div class="stats-plots" data-stats-results>
+            <div class="stats-plot stats-plot-wide" data-stats-plot="hist"></div>
+            <div class="stats-plot" data-stats-plot="qq"></div>
+            <div class="stats-plot" data-stats-plot="index"></div>
+          </div>
+
+          <div class="stats-tables">
+
+            <div>
+              <h4 class="h4 stats-subtitle">{{Descriptive statistics||Betimsel istatistikler}}</h4>
+              <dl class="stats-kv-grid" data-stats-table></dl>
+            </div>
+
+            <div>
+              <h4 class="h4 stats-subtitle">{{Distribution fit (MLE)||Dağılım uyumu (en çok olabilirlik)}}</h4>
+              <div class="stats-table-wrap" data-stats-fits></div>
+              <ul class="stats-notes" data-stats-notes></ul>
+            </div>
+
+          </div>
+
+          <button type="button" class="form-btn stats-btn" disabled data-stats-download>
+            <ion-icon name="download-outline"></ion-icon>
+            <span>{{Download data as CSV||Veriyi CSV olarak indir}}</span>
+          </button>
+
+        </section>

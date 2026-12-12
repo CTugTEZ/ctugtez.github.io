@@ -1,41 +1,79 @@
-<section class="tools-demo">
+<!DOCTYPE html>
+<html lang="en">
 
-          <h3 class="h3 form-title">Toplama demo</h3>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics playground — Cihan Tuğrul Tezcan</title>
+  <script>
+    (function () {
+      if (/[?&]lang=en\b/.test(location.search)) return;
+      var pick = null;
+      try { pick = localStorage.getItem('lang'); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      if (pick === 'tr' || (!pick && /^tr\b/i.test(nav))) location.replace('/tr' + location.pathname + location.hash);
+    })();
+  </script>
+  <meta name="description" content="Generate or paste data; my home server computes descriptive statistics, fits distributions and runs a Kolmogorov–Smirnov test.">
+  <meta name="author" content="Cihan Tuğrul Tezcan">
+  <meta name="theme-color" content="#EEF1F4">
+  <link rel="canonical" href="https://ctugtez.github.io/tools/statistics/">
+  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/tools/statistics/">
+  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/tools/statistics/">
+  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/tools/statistics/">
 
-          <p class="tools-text">
-            Bu form, ev sunucumda çalışan küçük bir API'yi çağırır.
-            İki sayı girin; toplam sunucuda hesaplanır.
-          </p>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
+  <meta property="og:title" content="Statistics playground — Cihan Tuğrul Tezcan">
+  <meta property="og:description" content="Generate or paste data; my home server computes descriptive statistics, fits distributions and runs a Kolmogorov–Smirnov test.">
+  <meta property="og:url" content="https://ctugtez.github.io/tools/statistics/">
+  <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
+  <meta name="twitter:card" content="summary">
 
-          <form class="form" data-toplama-form>
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
 
-            <div class="input-wrapper">
-              <input type="text" inputmode="decimal" name="a" class="form-input" placeholder="Birinci sayı" aria-label="Birinci sayı" required autocomplete="off">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
-              <input type="text" inputmode="decimal" name="b" class="form-input" placeholder="İkinci sayı" aria-label="İkinci sayı" required autocomplete="off">
-            </div>
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026121203">
+</head>
 
-            <button class="form-btn" type="submit" data-toplama-btn>
-              <ion-icon name="add-circle-outline"></ion-icon>
-              <span>Topla</span>
-            </button>
+<body>
 
-          </form>
+  <a class="skip" href="#main">Skip to content</a>
 
-          <p class="tools-result" data-toplama-sonuc aria-live="polite"></p>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-name" href="/">C. T. Tezcan</a>
+      <nav aria-label="Sections">
+        <ul class="nav">
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#publications">Publications</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#tools" aria-current="page">Tools</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language">
+        <li><a href="/tools/statistics/" hreflang="en" lang="en" data-lang-link aria-current="page" title="English">EN</a></li>
+        <li><a href="/tr/tools/statistics/" hreflang="tr" lang="tr" data-lang-link title="Türkçe">TR</a></li>
+      </ul>
+    </div>
+  </header>
 
-        </section>
-
-
-        <section class="stats-playground" data-stats data-stats-api="https://ctt-macair.tailba04ff.ts.net/istatistik">
-
-          <h3 class="h3 form-title">Statistics playground</h3>
-
-          <p class="tools-text">
-            Generate a random sample or paste your own numbers. My home server computes descriptive
-            statistics, fits distributions by maximum likelihood (with standard errors, AIC/BIC) and runs a
-            Kolmogorov&ndash;Smirnov test. Sliders update the results automatically.
-          </p>
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="/tools/">All tools</a></p>
+      <div class="body">
+        <h1 class="page-title">Statistics playground</h1>
+        <p class="page-intro">Generate a random sample or paste your own numbers. My home server computes descriptive statistics, fits distributions by maximum likelihood (with standard errors, AIC/BIC) and runs a Kolmogorov–Smirnov test. Sliders update the results automatically.</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body tool-body">
+<section class="stats-playground" data-stats data-stats-api="https://ctt-macair.tailba04ff.ts.net/istatistik">
 
           <div class="stats-source" role="group" aria-label="Data source">
             <button type="button" class="stats-tab active" data-stats-source="generate" aria-pressed="true">Generate</button>
@@ -148,4 +186,22 @@
 
         </section>
 
-      
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Cihan Tuğrul Tezcan</p>
+      <a href="/gizlilik/">Privacy</a>
+    </div>
+  </footer>
+
+  <script src="/assets/js/script.js?v=2026121203"></script>
+  <script src="/assets/js/statistics.js?v=2026121203"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+
+</html>

@@ -90,3 +90,27 @@ document.querySelectorAll('[data-lang-link]').forEach(function (a) {
     if (s) io.observe(s);
   });
 })();
+
+
+/* ------------------------------------------------------------ collapsible sections */
+(function () {
+  const folds = document.querySelectorAll('[data-fold]');
+  if (!folds.length) return;
+
+  // open the section a link or the address points to (e.g. a nav click, or /#publications from another page)
+  function openFor(hash) {
+    if (!hash || hash.length < 2) return;
+    let target = null;
+    try { target = document.querySelector(hash); } catch (_) { return; }
+    const fold = target && (target.matches('[data-fold]') ? target : target.querySelector('[data-fold]') || target.closest('[data-fold]'));
+    if (fold && !fold.open) fold.open = true;
+  }
+
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest('a[href*="#"]');
+    if (!a || a.pathname !== location.pathname) return;
+    openFor(a.hash);
+  });
+  window.addEventListener('hashchange', function () { openFor(location.hash); });
+  openFor(location.hash);
+})();

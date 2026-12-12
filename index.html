@@ -7,11 +7,11 @@
   <title>Cihan Tuğrul Tezcan, PhD — Observational Astronomer</title>
   <script>
     (function () {
+      if (/[?&]lang=en\b/.test(location.search)) return;
       var pick = null;
       try { pick = localStorage.getItem('lang'); } catch (e) {}
       var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-      if (/[?&]lang=en\b/.test(location.search)) return;
-      if (pick === 'tr' || (!pick && /^tr\b/i.test(nav))) location.replace('./tr/' + location.hash);
+      if (pick === 'tr' || (!pick && /^tr\b/i.test(nav))) location.replace('/tr' + location.pathname + location.hash);
     })();
   </script>
   <meta name="description" content="Observational astronomer at Kandilli Observatory, Boğaziçi University. Exoplanet transit timing, atmospheric turbulence, adaptive optics and observatory instrumentation.">
@@ -31,13 +31,13 @@
   <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
   <meta name="twitter:card" content="summary">
 
-  <link rel="icon" href="./assets/images/icon-observational.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./assets/css/site.css?v=2026121202">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026121203">
 </head>
 
 <body>
@@ -57,8 +57,8 @@
         </ul>
       </nav>
       <ul class="lang" aria-label="Language">
-        <li><a href="./" hreflang="en" lang="en" data-lang-link aria-current="page" title="English">EN</a></li>
-        <li><a href="./tr/" hreflang="tr" lang="tr" data-lang-link title="Türkçe">TR</a></li>
+        <li><a href="/" hreflang="en" lang="en" data-lang-link aria-current="page" title="English">EN</a></li>
+        <li><a href="/tr/" hreflang="tr" lang="tr" data-lang-link title="Türkçe">TR</a></li>
       </ul>
     </div>
   </header>
@@ -73,13 +73,13 @@
           <p class="lede">I time the transits of exoplanets and the eclipses of binary stars to find orbits that are slowly
             changing, and I build the turbulence monitors, instruments and software that make those measurements possible.</p>
           <ul class="hero-links">
-            <li><a class="btn" href="./assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf" target="_blank">Download CV (PDF)</a></li>
+            <li><a class="btn" href="/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf" target="_blank">Download CV (PDF)</a></li>
             <li><a href="https://orcid.org/0000-0003-2253-9499" target="_blank" rel="noopener">ORCID</a></li>
             <li><a href="https://github.com/ctugtez" target="_blank" rel="noopener">GitHub</a></li>
             <li><a href="https://www.linkedin.com/in/cihan-tu%C4%9Frul-tezcan" target="_blank" rel="noopener">LinkedIn</a></li>
           </ul>
         </div>
-        <img class="portrait" src="./assets/images/ctt_photo.jpg" alt="Portrait of Cihan Tuğrul Tezcan" width="220" height="220">
+        <img class="portrait" src="/assets/images/ctt_photo.jpg" alt="Portrait of Cihan Tuğrul Tezcan" width="220" height="220">
       </div>
       <figure class="lightcurve" aria-hidden="true">
         <svg viewBox="0 0 1200 200" preserveAspectRatio="none" focusable="false">
@@ -89,557 +89,446 @@
       </figure>
     </section>
 
-
     <section class="section" id="research" aria-labelledby="research-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="research-h">Research</h2>
-        <div class="body">
-          <div class="prose">
-            <p>I lecture at Boğaziçi University and lead the technical and scientific modernisation of Kandilli Observatory,
-              Türkiye’s historic observatory: rebuilding its photometric instruments and laboratory testbeds, and running a
-              dedicated 35 cm automated photometric monitoring station. I am also Vice President of the Turkish Astronomical
-              Society (TAD).</p>
-            <p>Over nine years I have worked on atmospheric turbulence profiling, adaptive optics and 1–4 m class telescopes
-              (DAG 4 m, RTT150, T100). At the Eastern Anatolia Observatory (DAG) I designed and operated the turbulence profiling
-              station and took part in the 4 m telescope from factory acceptance to first light. My research centres on precise
-              time-domain photometry of exoplanets, eclipsing binaries and small Solar System bodies, supported by Python data
-              pipelines and statistics.</p>
-          </div>
+      <details class="fold" data-fold>
+        <summary class="wrap fold-head">
+          <h2 class="fold-title" id="research-h">Research</h2>
+          <span class="fold-hint">Exoplanet timing, atmospheric turbulence and observatory instrumentation</span>
+          <span class="fold-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="fold-body">
+          <div class="wrap row">
+            <div class="body">
+              <div class="prose">
+                <p>I lecture at Boğaziçi University and lead the technical and scientific modernisation of Kandilli Observatory,
+                  Türkiye’s historic observatory: rebuilding its photometric instruments and laboratory testbeds, and running a
+                  dedicated 35 cm automated photometric monitoring station. I am also Vice President of the Turkish Astronomical
+                  Society (TAD).</p>
+                <p>Over nine years I have worked on atmospheric turbulence profiling, adaptive optics and 1–4 m class telescopes
+                  (DAG 4 m, RTT150, T100). At the Eastern Anatolia Observatory (DAG) I designed and operated the turbulence profiling
+                  station and took part in the 4 m telescope from factory acceptance to first light. My research centres on precise
+                  time-domain photometry of exoplanets, eclipsing binaries and small Solar System bodies, supported by Python data
+                  pipelines and statistics.</p>
+              </div>
 
-          <dl class="areas">
-            <div>
-              <dt>Exoplanets and time-domain astrophysics</dt>
-              <dd>Precise transit and eclipse times that reveal orbital decay and timing variations in hot Jupiters and eclipsing binaries.</dd>
+              <dl class="areas">
+                <div>
+                  <dt>Exoplanets and time-domain astrophysics</dt>
+                  <dd>Precise transit and eclipse times that reveal orbital decay and timing variations in hot Jupiters and eclipsing binaries.</dd>
+                </div>
+                <div>
+                  <dt>Atmospheric turbulence and adaptive optics</dt>
+                  <dd>MASS-DIMM and GDIMM profiling to characterise observatory sites and guide adaptive optics design for large telescopes.</dd>
+                </div>
+                <div>
+                  <dt>Observatory instrumentation</dt>
+                  <dd>Designing, building and commissioning telescope instruments, now focused on the modernisation of Kandilli Observatory.</dd>
+                </div>
+                <div>
+                  <dt>Astronomical data science</dt>
+                  <dd>Python pipelines that turn raw images and sensor data into calibrated, publication-ready measurements.</dd>
+                </div>
+                <div>
+                  <dt>Space surveillance and tracking</dt>
+                  <dd>Optical techniques to detect, track and identify artificial objects in Earth orbit.</dd>
+                </div>
+                <div>
+                  <dt>Teaching and community</dt>
+                  <dd>Teaching astronomy at Boğaziçi University and helping coordinate the national research community through TAD.</dd>
+                </div>
+              </dl>
             </div>
-            <div>
-              <dt>Atmospheric turbulence and adaptive optics</dt>
-              <dd>MASS-DIMM and GDIMM profiling to characterise observatory sites and guide adaptive optics design for large telescopes.</dd>
-            </div>
-            <div>
-              <dt>Observatory instrumentation</dt>
-              <dd>Designing, building and commissioning telescope instruments, now focused on the modernisation of Kandilli Observatory.</dd>
-            </div>
-            <div>
-              <dt>Astronomical data science</dt>
-              <dd>Python pipelines that turn raw images and sensor data into calibrated, publication-ready measurements.</dd>
-            </div>
-            <div>
-              <dt>Space surveillance and tracking</dt>
-              <dd>Optical techniques to detect, track and identify artificial objects in Earth orbit.</dd>
-            </div>
-            <div>
-              <dt>Teaching and community</dt>
-              <dd>Teaching astronomy at Boğaziçi University and helping coordinate the national research community through TAD.</dd>
-            </div>
-          </dl>
+          </div>
         </div>
-      </div>
+      </details>
     </section>
 
 
-    <section class="section" id="publications" aria-labelledby="pubs-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="pubs-h">Publications</h2>
-        <div class="body">
-          <p class="section-note">Selected papers, newest first. The complete list is on
-            <a href="https://orcid.org/0000-0003-2253-9499" target="_blank" rel="noopener">ORCID</a>.</p>
-          <div class="filters" role="group" aria-label="Filter publications by topic">
-            <button type="button" class="chip" data-filter-btn data-value="all" aria-pressed="true">All</button>
-            <button type="button" class="chip" data-filter-btn data-value="exoplanets" aria-pressed="false">Exoplanets</button>
-            <button type="button" class="chip" data-filter-btn data-value="binary stars" aria-pressed="false">Binary Stars</button>
-            <button type="button" class="chip" data-filter-btn data-value="solar system" aria-pressed="false">Solar System</button>
-            <button type="button" class="chip" data-filter-btn data-value="turbulence &amp; ao" aria-pressed="false">Turbulence &amp; AO</button>
-            <button type="button" class="chip" data-filter-btn data-value="instrumentation &amp; software" aria-pressed="false">Instrumentation &amp; Software</button>
+    <section class="section" id="publications" aria-labelledby="publications-h">
+      <details class="fold" data-fold>
+        <summary class="wrap fold-head">
+          <h2 class="fold-title" id="publications-h">Publications</h2>
+          <span class="fold-hint">25 selected papers, 2012–2026</span>
+          <span class="fold-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="fold-body">
+          <div class="wrap row">
+            <div class="body">
+              <p class="section-note">Newest first. The complete list is on
+                <a href="https://orcid.org/0000-0003-2253-9499" target="_blank" rel="noopener">ORCID</a>.</p>
+              <div class="filters" role="group" aria-label="Filter publications by topic">
+                <button type="button" class="chip" data-filter-btn data-value="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-filter-btn data-value="exoplanets" aria-pressed="false">Exoplanets</button>
+              <button type="button" class="chip" data-filter-btn data-value="binary stars" aria-pressed="false">Binary Stars</button>
+              <button type="button" class="chip" data-filter-btn data-value="solar system" aria-pressed="false">Solar System</button>
+              <button type="button" class="chip" data-filter-btn data-value="turbulence &amp; ao" aria-pressed="false">Turbulence &amp; AO</button>
+              <button type="button" class="chip" data-filter-btn data-value="instrumentation &amp; software" aria-pressed="false">Instrumentation &amp; Software</button>
+              </div>
+              <p class="pub-count" data-pub-count aria-live="polite">25 papers</p>
+            </div>
           </div>
-          <p class="pub-count" data-pub-count aria-live="polite">25 papers</p>
+          <div class="wrap pubs">
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2026</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="solar system">
+                <a class="pub-title" href="https://doi.org/10.1051/0004-6361/202659913" target="_blank" rel="noopener">Time-domain photometry and activity evolution of interstellar comet 3I/ATLAS with BHTOM</a>
+                <p class="pub-venue">Astronomy &amp; Astrophysics</p>
+                <p class="pub-text">Seventy days of coordinated photometry from 16 telescopes trace the pre-perihelion brightness and dust activity of the interstellar comet 3I/ATLAS.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
+                <a class="pub-title" href="https://doi.org/10.1117/12.3104361" target="_blank" rel="noopener">Full robotic transformation of the DAG turbulence profiling station (DAG-TPS) for autonomous atmospheric monitoring</a>
+                <p class="pub-venue">SPIE Software and Cyberinfrastructure for Astronomy IX</p>
+                <p class="pub-text">Converts the DAG turbulence profiling station into a fully robotic system for autonomous, continuous monitoring of atmospheric conditions.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="turbulence &amp; ao">
+                <a class="pub-title" href="https://doi.org/10.1117/12.3105267" target="_blank" rel="noopener">Sky coverage statistics for DAG400 Telescope: natural guide star availability</a>
+                <p class="pub-venue">SPIE Adaptive Optics Systems X</p>
+                <p class="pub-text">Quantifies how often suitable natural guide stars are available across the sky for the adaptive optics of the 4 m DAG telescope.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="solar system">
+                <a class="pub-title" href="https://arxiv.org/abs/2606.13353" target="_blank" rel="noopener">Detection and characterisation of binary asteroid candidates through stellar occultations</a>
+                <p class="pub-venue">arXiv preprint (GaiaMoons)</p>
+                <p class="pub-text">Uses stellar occultations observed by a large international network to test binary asteroid candidates identified in Gaia astrometry.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="exoplanets">
+                <a class="pub-title" href="https://arxiv.org/abs/2602.01446" target="_blank" rel="noopener">Chasing the Tides: Searching for orbital decay signatures in transit timing data and tidal models for 20 hot Jupiters</a>
+                <p class="pub-venue">arXiv preprint</p>
+                <p class="pub-text">Combines transit timing of 20 hot Jupiters with tidal models, finding changing orbital periods only for WASP-12 b, TrES-1 b and WASP-121 b.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2025</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
+                <a class="pub-title" href="https://doi.org/10.55064/tjaa.1635363" target="_blank" rel="noopener">Atmosferik Türbülans Gözlemleri Yazılımı: ATLAS</a>
+                <p class="pub-venue">Turkish Journal of Astronomy and Astrophysics</p>
+                <p class="pub-text">Presents ATLAS, the software that automates turbulence observations at the DAG site as part of the observatory control system.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2024</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="exoplanets">
+                <a class="pub-title" href="https://doi.org/10.1093/mnras/stae854" target="_blank" rel="noopener">Looking for timing variations in the transits of 16 exoplanets</a>
+                <p class="pub-venue">Monthly Notices of the Royal Astronomical Society</p>
+                <p class="pub-text">Updates the ephemerides of 16 transiting planets and reports evidence of orbital decay in XO-2 b.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2023</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="exoplanets|binary stars">
+                <a class="pub-title" href="https://doi.org/10.55064/tjaa.1202812" target="_blank" rel="noopener">Zamanlama Yöntemiyle Ötegezegen Keşfi</a>
+                <p class="pub-venue">Turkish Journal of Astronomy and Astrophysics</p>
+                <p class="pub-text">Summarises a long-term programme of transit and eclipse timing observations from five Turkish observatories, with TrES-5 as a case study.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="exoplanets">
+                <a class="pub-title" href="https://doi.org/10.1093/mnras/stad248" target="_blank" rel="noopener">Transit timing variation analysis of the low-mass brown dwarf KELT-1 b</a>
+                <p class="pub-venue">Monthly Notices of the Royal Astronomical Society</p>
+                <p class="pub-text">Searches for orbital period changes in KELT-1 b, one of the best candidates for detecting orbital decay.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2022</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="exoplanets">
+                <a class="pub-title" href="https://doi.org/10.1093/mnras/stac592" target="_blank" rel="noopener">Homogeneous transit timing analyses of 10 exoplanet systems</a>
+                <p class="pub-venue">Monthly Notices of the Royal Astronomical Society</p>
+                <p class="pub-text">Homogeneously re-measures the transit times of 10 exoplanets, refining their ephemerides and constraining tidal decay.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2021</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="instrumentation &amp; software">
+                <a class="pub-title" href="https://dergipark.org.tr/en/download/article-file/2421696" target="_blank" rel="noopener">Photometric Observations of Sky Objects With ATA50 Telescope</a>
+                <p class="pub-venue">DergiPark</p>
+                <p class="pub-text">Describes photometric observations with the 50 cm ATA50 telescope at Atatürk University, Erzurum.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="instrumentation &amp; software">
+                <a class="pub-title" href="https://www.acarindex.com/pdfler/acarindex-12f0e565a043e16b1cfa2eb6179891ae.pdf" target="_blank" rel="noopener">Developing a Monitor System for Environmental Conditions</a>
+                <p class="pub-venue">AcarIndex</p>
+                <p class="pub-text">Develops an automated system that records and analyses environmental and meteorological conditions.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2020</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="turbulence &amp; ao">
+                <a class="pub-title" href="https://dergipark.org.tr/en/pub/tjaa/issue/53875/829280" target="_blank" rel="noopener">Sky Coverage for Active Optics of DAG with GAIA DR2</a>
+                <p class="pub-venue">Turkish Journal of Astronomy and Astrophysics</p>
+                <p class="pub-text">Uses Gaia DR2 to estimate the sky coverage of guide stars available to the active optics of the DAG telescope.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="instrumentation &amp; software">
+                <a class="pub-title" href="https://ui.adsabs.harvard.edu/abs/2020ASPC..527..423T/abstract" target="_blank" rel="noopener">DAG-OPT: Observation Proposal Tool</a>
+                <p class="pub-venue">ASP Conference Series (ADASS XXIX)</p>
+                <p class="pub-text">Introduces the observation proposal tool developed for the 4 m DAG telescope.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2018</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
+                <a class="pub-title" href="https://doi.org/10.1117/12.2313500" target="_blank" rel="noopener">DAG-TGI: turbulence generator instrument for DAG (Eastern Anatolia Observatory)</a>
+                <p class="pub-venue">Proceedings of SPIE</p>
+                <p class="pub-text">Designs a laboratory turbulence generator that emulates DAG site conditions to test focal-plane and adaptive optics instruments.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="turbulence &amp; ao">
+                <a class="pub-title" href="https://doi.org/10.1117/12.2313420" target="_blank" rel="noopener">DAG-MAM: Meteorological and Astronomical Data Monitoring for DAG (Eastern Anatolia Observatory)</a>
+                <p class="pub-venue">Proceedings of SPIE</p>
+                <p class="pub-text">Presents the meteorological and seeing monitoring network operated at the DAG site since 2012.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2017</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
+                <a class="pub-title" href="https://www.academia.edu/download/102903959/480606847.pdf" target="_blank" rel="noopener">Meteoroloji Destekli Astronomik Görüş Ölçümü İçin Otomatik İstasyon Tasarımı ve Prototip Yapımı</a>
+                <p class="pub-venue">Project report</p>
+                <p class="pub-text">Designs, builds and tests an automated station measuring meteorology, seeing, cloud cover and sky brightness.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="binary stars">
+                <a class="pub-title" href="https://doi.org/10.22444/IBVS.6209" target="_blank" rel="noopener">Times of Minima of Some Eclipsing Binary Stars</a>
+                <p class="pub-venue">Information Bulletin on Variable Stars</p>
+                <p class="pub-text">Reports new times of minimum light for a set of eclipsing binary stars.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2015</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="solar system">
+                <a class="pub-title" href="https://doi.org/10.1016/j.pss.2015.10.006" target="_blank" rel="noopener">Results from the worldwide coma morphology campaign for comet ISON (C/2012 S1)</a>
+                <p class="pub-venue">Planetary and Space Science</p>
+                <p class="pub-text">Presents results of a global professional–amateur campaign imaging the coma of comet ISON.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="binary stars|instrumentation &amp; software">
+                <a class="pub-title" href="https://ui.adsabs.harvard.edu/link_gateway/2015ASPC..496..290T/PUB_HTML" target="_blank" rel="noopener">A GUI for Analyzing the Period Changes of Eclipsing Binary Stars: ANGORA</a>
+                <p class="pub-venue">ASP Conference Series 496</p>
+                <p class="pub-text">Describes ANGORA, a Python tool for modelling the orbital period variations (O−C) of eclipsing binaries.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="binary stars|exoplanets">
+                <a class="pub-title" href="https://elibrary.ru/item.asp?id=23996248" target="_blank" rel="noopener">Times of minima of eclipsing binaries and mid-transit times of transiting exoplanets</a>
+                <p class="pub-venue">Information Bulletin on Variable Stars</p>
+                <p class="pub-text">Reports new eclipse minima of binary stars and mid-transit times of transiting exoplanets.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2014</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="binary stars|exoplanets">
+                <a class="pub-title" href="https://ui.adsabs.harvard.edu/link_gateway/2014IBVS.6125....1B/PUB_PDF" target="_blank" rel="noopener">Times of minima of eclipsing binaries and mid-transit times of transiting exoplanets</a>
+                <p class="pub-venue">Information Bulletin on Variable Stars</p>
+                <p class="pub-text">Reports new eclipse minima of binary stars and mid-transit times of transiting exoplanets.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="binary stars">
+                <a class="pub-title" href="https://doi.org/10.1515/astro-2017-0177" target="_blank" rel="noopener">A Tale on Two Close Binaries in Pegasus</a>
+                <p class="pub-venue">Baltic Astronomy</p>
+                <p class="pub-text">Analyses light and radial-velocity curves of two contact binaries in Pegasus with the Wilson–Devinney code.</p>
+              </li>
+              <li class="pub" data-filter-item data-category="exoplanets">
+                <a class="pub-title" href="https://www.ta3.sk/caosp/Eedition/FullTexts/vol43no3/pp402-407.pdf" target="_blank" rel="noopener">High precision defocused observations of planetary transits</a>
+                <p class="pub-venue">Contributions of the Astronomical Observatory Skalnaté Pleso</p>
+                <p class="pub-text">Shows how defocused photometry yields the high-precision transit light curves needed to measure planetary properties.</p>
+              </li>
+            </ol>
+          </div>
+          <div class="year-group" data-year-group>
+            <h3 class="gutter year">2012</h3>
+            <ol class="pub-list">
+              <li class="pub" data-filter-item data-category="binary stars|exoplanets">
+                <a class="pub-title" href="https://doi.org/10.1002/asna.201211722" target="_blank" rel="noopener">The Dwarf project: Eclipsing binaries – precise clocks to discover exoplanets</a>
+                <p class="pub-venue">Astronomische Nachrichten</p>
+                <p class="pub-text">Introduces a network campaign that times low-mass eclipsing binaries to search for circumbinary planets.</p>
+              </li>
+            </ol>
+          </div>
+          </div>
         </div>
-      </div>
-      <div class="wrap pubs">
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2026</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="solar system">
-              <a class="pub-title" href="https://doi.org/10.1051/0004-6361/202659913" target="_blank" rel="noopener">Time-domain photometry and activity evolution of interstellar comet 3I/ATLAS with BHTOM</a>
-              <p class="pub-venue">Astronomy &amp; Astrophysics</p>
-              <p class="pub-text">Seventy days of coordinated photometry from 16 telescopes trace the pre-perihelion brightness and dust activity of the interstellar comet 3I/ATLAS.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
-              <a class="pub-title" href="https://doi.org/10.1117/12.3104361" target="_blank" rel="noopener">Full robotic transformation of the DAG turbulence profiling station (DAG-TPS) for autonomous atmospheric monitoring</a>
-              <p class="pub-venue">SPIE Software and Cyberinfrastructure for Astronomy IX</p>
-              <p class="pub-text">Converts the DAG turbulence profiling station into a fully robotic system for autonomous, continuous monitoring of atmospheric conditions.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="turbulence &amp; ao">
-              <a class="pub-title" href="https://doi.org/10.1117/12.3105267" target="_blank" rel="noopener">Sky coverage statistics for DAG400 Telescope: natural guide star availability</a>
-              <p class="pub-venue">SPIE Adaptive Optics Systems X</p>
-              <p class="pub-text">Quantifies how often suitable natural guide stars are available across the sky for the adaptive optics of the 4 m DAG telescope.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="solar system">
-              <a class="pub-title" href="https://arxiv.org/abs/2606.13353" target="_blank" rel="noopener">Detection and characterisation of binary asteroid candidates through stellar occultations</a>
-              <p class="pub-venue">arXiv preprint (GaiaMoons)</p>
-              <p class="pub-text">Uses stellar occultations observed by a large international network to test binary asteroid candidates identified in Gaia astrometry.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="exoplanets">
-              <a class="pub-title" href="https://arxiv.org/abs/2602.01446" target="_blank" rel="noopener">Chasing the Tides: Searching for orbital decay signatures in transit timing data and tidal models for 20 hot Jupiters</a>
-              <p class="pub-venue">arXiv preprint</p>
-              <p class="pub-text">Combines transit timing of 20 hot Jupiters with tidal models, finding changing orbital periods only for WASP-12 b, TrES-1 b and WASP-121 b.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2025</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
-              <a class="pub-title" href="https://doi.org/10.55064/tjaa.1635363" target="_blank" rel="noopener">Atmosferik Türbülans Gözlemleri Yazılımı: ATLAS</a>
-              <p class="pub-venue">Turkish Journal of Astronomy and Astrophysics</p>
-              <p class="pub-text">Presents ATLAS, the software that automates turbulence observations at the DAG site as part of the observatory control system.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2024</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="exoplanets">
-              <a class="pub-title" href="https://doi.org/10.1093/mnras/stae854" target="_blank" rel="noopener">Looking for timing variations in the transits of 16 exoplanets</a>
-              <p class="pub-venue">Monthly Notices of the Royal Astronomical Society</p>
-              <p class="pub-text">Updates the ephemerides of 16 transiting planets and reports evidence of orbital decay in XO-2 b.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2023</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="exoplanets|binary stars">
-              <a class="pub-title" href="https://doi.org/10.55064/tjaa.1202812" target="_blank" rel="noopener">Zamanlama Yöntemiyle Ötegezegen Keşfi</a>
-              <p class="pub-venue">Turkish Journal of Astronomy and Astrophysics</p>
-              <p class="pub-text">Summarises a long-term programme of transit and eclipse timing observations from five Turkish observatories, with TrES-5 as a case study.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="exoplanets">
-              <a class="pub-title" href="https://doi.org/10.1093/mnras/stad248" target="_blank" rel="noopener">Transit timing variation analysis of the low-mass brown dwarf KELT-1 b</a>
-              <p class="pub-venue">Monthly Notices of the Royal Astronomical Society</p>
-              <p class="pub-text">Searches for orbital period changes in KELT-1 b, one of the best candidates for detecting orbital decay.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2022</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="exoplanets">
-              <a class="pub-title" href="https://doi.org/10.1093/mnras/stac592" target="_blank" rel="noopener">Homogeneous transit timing analyses of 10 exoplanet systems</a>
-              <p class="pub-venue">Monthly Notices of the Royal Astronomical Society</p>
-              <p class="pub-text">Homogeneously re-measures the transit times of 10 exoplanets, refining their ephemerides and constraining tidal decay.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2021</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="instrumentation &amp; software">
-              <a class="pub-title" href="https://dergipark.org.tr/en/download/article-file/2421696" target="_blank" rel="noopener">Photometric Observations of Sky Objects With ATA50 Telescope</a>
-              <p class="pub-venue">DergiPark</p>
-              <p class="pub-text">Describes photometric observations with the 50 cm ATA50 telescope at Atatürk University, Erzurum.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="instrumentation &amp; software">
-              <a class="pub-title" href="https://www.acarindex.com/pdfler/acarindex-12f0e565a043e16b1cfa2eb6179891ae.pdf" target="_blank" rel="noopener">Developing a Monitor System for Environmental Conditions</a>
-              <p class="pub-venue">AcarIndex</p>
-              <p class="pub-text">Develops an automated system that records and analyses environmental and meteorological conditions.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2020</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="turbulence &amp; ao">
-              <a class="pub-title" href="https://dergipark.org.tr/en/pub/tjaa/issue/53875/829280" target="_blank" rel="noopener">Sky Coverage for Active Optics of DAG with GAIA DR2</a>
-              <p class="pub-venue">Turkish Journal of Astronomy and Astrophysics</p>
-              <p class="pub-text">Uses Gaia DR2 to estimate the sky coverage of guide stars available to the active optics of the DAG telescope.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="instrumentation &amp; software">
-              <a class="pub-title" href="https://ui.adsabs.harvard.edu/abs/2020ASPC..527..423T/abstract" target="_blank" rel="noopener">DAG-OPT: Observation Proposal Tool</a>
-              <p class="pub-venue">ASP Conference Series (ADASS XXIX)</p>
-              <p class="pub-text">Introduces the observation proposal tool developed for the 4 m DAG telescope.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2018</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
-              <a class="pub-title" href="https://doi.org/10.1117/12.2313500" target="_blank" rel="noopener">DAG-TGI: turbulence generator instrument for DAG (Eastern Anatolia Observatory)</a>
-              <p class="pub-venue">Proceedings of SPIE</p>
-              <p class="pub-text">Designs a laboratory turbulence generator that emulates DAG site conditions to test focal-plane and adaptive optics instruments.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="turbulence &amp; ao">
-              <a class="pub-title" href="https://doi.org/10.1117/12.2313420" target="_blank" rel="noopener">DAG-MAM: Meteorological and Astronomical Data Monitoring for DAG (Eastern Anatolia Observatory)</a>
-              <p class="pub-venue">Proceedings of SPIE</p>
-              <p class="pub-text">Presents the meteorological and seeing monitoring network operated at the DAG site since 2012.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2017</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="turbulence &amp; ao|instrumentation &amp; software">
-              <a class="pub-title" href="https://www.academia.edu/download/102903959/480606847.pdf" target="_blank" rel="noopener">Meteoroloji Destekli Astronomik Görüş Ölçümü İçin Otomatik İstasyon Tasarımı ve Prototip Yapımı</a>
-              <p class="pub-venue">Project report</p>
-              <p class="pub-text">Designs, builds and tests an automated station measuring meteorology, seeing, cloud cover and sky brightness.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="binary stars">
-              <a class="pub-title" href="https://doi.org/10.22444/IBVS.6209" target="_blank" rel="noopener">Times of Minima of Some Eclipsing Binary Stars</a>
-              <p class="pub-venue">Information Bulletin on Variable Stars</p>
-              <p class="pub-text">Reports new times of minimum light for a set of eclipsing binary stars.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2015</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="solar system">
-              <a class="pub-title" href="https://doi.org/10.1016/j.pss.2015.10.006" target="_blank" rel="noopener">Results from the worldwide coma morphology campaign for comet ISON (C/2012 S1)</a>
-              <p class="pub-venue">Planetary and Space Science</p>
-              <p class="pub-text">Presents results of a global professional–amateur campaign imaging the coma of comet ISON.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="binary stars|instrumentation &amp; software">
-              <a class="pub-title" href="https://ui.adsabs.harvard.edu/link_gateway/2015ASPC..496..290T/PUB_HTML" target="_blank" rel="noopener">A GUI for Analyzing the Period Changes of Eclipsing Binary Stars: ANGORA</a>
-              <p class="pub-venue">ASP Conference Series 496</p>
-              <p class="pub-text">Describes ANGORA, a Python tool for modelling the orbital period variations (O−C) of eclipsing binaries.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="binary stars|exoplanets">
-              <a class="pub-title" href="https://elibrary.ru/item.asp?id=23996248" target="_blank" rel="noopener">Times of minima of eclipsing binaries and mid-transit times of transiting exoplanets</a>
-              <p class="pub-venue">Information Bulletin on Variable Stars</p>
-              <p class="pub-text">Reports new eclipse minima of binary stars and mid-transit times of transiting exoplanets.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2014</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="binary stars|exoplanets">
-              <a class="pub-title" href="https://ui.adsabs.harvard.edu/link_gateway/2014IBVS.6125....1B/PUB_PDF" target="_blank" rel="noopener">Times of minima of eclipsing binaries and mid-transit times of transiting exoplanets</a>
-              <p class="pub-venue">Information Bulletin on Variable Stars</p>
-              <p class="pub-text">Reports new eclipse minima of binary stars and mid-transit times of transiting exoplanets.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="binary stars">
-              <a class="pub-title" href="https://doi.org/10.1515/astro-2017-0177" target="_blank" rel="noopener">A Tale on Two Close Binaries in Pegasus</a>
-              <p class="pub-venue">Baltic Astronomy</p>
-              <p class="pub-text">Analyses light and radial-velocity curves of two contact binaries in Pegasus with the Wilson–Devinney code.</p>
-            </li>
-            <li class="pub" data-filter-item data-category="exoplanets">
-              <a class="pub-title" href="https://www.ta3.sk/caosp/Eedition/FullTexts/vol43no3/pp402-407.pdf" target="_blank" rel="noopener">High precision defocused observations of planetary transits</a>
-              <p class="pub-venue">Contributions of the Astronomical Observatory Skalnaté Pleso</p>
-              <p class="pub-text">Shows how defocused photometry yields the high-precision transit light curves needed to measure planetary properties.</p>
-            </li>
-          </ol>
-        </div>
-        <div class="year-group" data-year-group>
-          <h3 class="gutter year">2012</h3>
-          <ol class="pub-list">
-            <li class="pub" data-filter-item data-category="binary stars|exoplanets">
-              <a class="pub-title" href="https://doi.org/10.1002/asna.201211722" target="_blank" rel="noopener">The Dwarf project: Eclipsing binaries – precise clocks to discover exoplanets</a>
-              <p class="pub-venue">Astronomische Nachrichten</p>
-              <p class="pub-text">Introduces a network campaign that times low-mass eclipsing binaries to search for circumbinary planets.</p>
-            </li>
-          </ol>
-        </div>
-      </div>
+      </details>
     </section>
 
 
-    <section class="section" id="experience" aria-labelledby="exp-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="exp-h">Experience</h2>
-        <div class="body">
-          <p class="section-note"><a href="./assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf" target="_blank">Full CV (PDF, November 2026)</a></p>
-        </div>
-      </div>
+    <section class="section" id="experience" aria-labelledby="experience-h">
+      <details class="fold" data-fold>
+        <summary class="wrap fold-head">
+          <h2 class="fold-title" id="experience-h">Experience</h2>
+          <span class="fold-hint">Positions, education, skills and collaborations</span>
+          <span class="fold-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="fold-body">
+          <div class="wrap row">
+            <div class="body">
+              <p class="section-note"><a href="/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf" target="_blank">Full CV (PDF, November 2026)</a></p>
+            </div>
+          </div>
 
-      <ol class="wrap timeline">
-        <li class="row">
-          <p class="gutter when">2024 – now</p>
-          <div class="body">
-            <h3>Boğaziçi University, Kandilli Observatory</h3>
-            <p class="what">Senior researcher and lecturer</p>
-            <p>Directing the technical and scientific refurbishment of Türkiye’s historic observatory and rebuilding its photometric
-              instruments and laboratory testbeds. Managing a dedicated 35 cm automated photometric monitoring facility and
-              supervising graduate observing workflows.</p>
+          <ol class="wrap timeline">
+            <li class="row">
+              <p class="gutter when">2024 – now</p>
+              <div class="body">
+                <h3>Boğaziçi University, Kandilli Observatory</h3>
+                <p class="what">Senior researcher and lecturer</p>
+                <p>Directing the technical and scientific refurbishment of Türkiye’s historic observatory and rebuilding its photometric instruments and laboratory testbeds. Managing a dedicated 35 cm automated photometric monitoring facility and supervising graduate observing workflows.</p>
+              </div>
+            </li>
+            <li class="row">
+              <p class="gutter when">2024 – now</p>
+              <div class="body">
+                <h3>Turkish Astronomical Society (TAD)</h3>
+                <p class="what">Vice President</p>
+                <p>Coordinating national research infrastructure, community telescope allocations, early-career initiatives and international observing network partnerships.</p>
+              </div>
+            </li>
+            <li class="row">
+              <p class="gutter when">2017 – 2024</p>
+              <div class="body">
+                <h3>Eastern Anatolia Observatory (DAG) and Atatürk University</h3>
+                <p class="what">Research astronomer</p>
+                <ul class="points"><li>Designed, built and operated the GDIMM / MASS-DIMM turbulence station for the DAG 4 m telescope and wrote its Python seeing-reduction pipelines.</li><li>Designed and calibrated a laboratory turbulence generator for adaptive optics testbeds.</li><li>Took part in the DAG 4 m telescope from factory acceptance testing to on-site commissioning and first light.</li><li>Led multi-band transit and eclipsing binary timing observations on 0.5 m, 1 m and 1.5 m telescopes, and maintained the ATA50 telescope.</li></ul>
+              </div>
+            </li>
+            <li class="row">
+              <p class="gutter when">2016 – 2017</p>
+              <div class="body">
+                <h3>ASTROMED</h3>
+                <p class="what">Technical specialist</p>
+                <p>Advised observatories on telescopes, mounts and equipment, and designed and installed complete systems.</p>
+              </div>
+            </li>
+            <li class="row">
+              <p class="gutter when">2012 – 2016</p>
+              <div class="body">
+                <h3>Ankara University Kreiken Observatory</h3>
+                <p class="what">Part-time researcher</p>
+                <p>Observer and analyst on TÜBİTAK astronomy projects 115F033 and MFAG-113F266, and astronomy lecturer for primary school students.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="wrap row subhead">
+            <h3 class="gutter">Education</h3>
           </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2024 – now</p>
-          <div class="body">
-            <h3>Turkish Astronomical Society (TAD)</h3>
-            <p class="what">Vice President</p>
-            <p>Coordinating national research infrastructure, community telescope allocations, early-career initiatives and
-              international observing network partnerships.</p>
+          <ol class="wrap timeline">
+            <li class="row">
+              <p class="gutter when">2017 – 2024</p>
+              <div class="body">
+                <h3>Atatürk University</h3>
+                <p class="what">PhD in Astronomy and Astrophysics</p>
+                <p>Thesis: <cite>Atmospheric profile of the Eastern Anatolia Observatory (DAG) with atmospheric turbulence and seeing observations</cite></p>
+              </div>
+            </li>
+            <li class="row">
+              <p class="gutter when">2013 – 2016</p>
+              <div class="body">
+                <h3>Ankara University</h3>
+                <p class="what">MSc in Astronomy and Space Sciences</p>
+                <p>Thesis: <cite>Analysis program for period changes of eclipsing binary stars: ANGORA</cite></p>
+              </div>
+            </li>
+            <li class="row">
+              <p class="gutter when">2008 – 2013</p>
+              <div class="body">
+                <h3>Ankara University</h3>
+                <p class="what">BSc in Astronomy and Space Sciences</p>
+                
+              </div>
+            </li>
+          </ol>
+
+          <div class="wrap row subhead">
+            <h3 class="gutter">Skills</h3>
+            <dl class="body skills">
+              <div><dt>Instrumentation</dt><dd>Turbulence stations (MASS-DIMM, GDIMM), adaptive optics testbeds, FITS imaging systems, TFOSC.</dd></div>
+              <div><dt>Facilities</dt><dd>Dedicated 35 cm automated photometric station; PI or Co-I on RTT150 (1.5 m), T100 (1.0 m) and the AUKR 80 cm spectrograph.</dd></div>
+              <div><dt>Computation</dt><dd>Python (Astropy, NumPy, SciPy, Skyfield, Photutils), C++, SQL/ADQL, Git, LaTeX, PyQt/PySide.</dd></div>
+              <div><dt>Languages</dt><dd>Turkish (native), English (professional working proficiency, YDS 90/100).</dd></div>
+            </dl>
           </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2017 – 2024</p>
-          <div class="body">
-            <h3>Eastern Anatolia Observatory (DAG) and Atatürk University</h3>
-            <p class="what">Research astronomer</p>
-            <ul class="points">
-              <li>Designed, built and operated the GDIMM / MASS-DIMM turbulence station for the DAG 4 m telescope and wrote its Python seeing-reduction pipelines.</li>
-              <li>Designed and calibrated a laboratory turbulence generator for adaptive optics testbeds.</li>
-              <li>Took part in the DAG 4 m telescope from factory acceptance testing to on-site commissioning and first light.</li>
-              <li>Led multi-band transit and eclipsing binary timing observations on 0.5 m, 1 m and 1.5 m telescopes, and maintained the ATA50 telescope.</li>
+
+          <div class="wrap row subhead">
+            <h3 class="gutter">Worked with</h3>
+            <ul class="body partners">
+              <li><img src="/assets/images/dag_logo.png" alt="Eastern Anatolia Observatory (DAG)" title="Eastern Anatolia Observatory (DAG)" loading="lazy"></li>
+              <li><img src="/assets/images/tubitak_logo.png" alt="TÜBİTAK" title="TÜBİTAK" loading="lazy"></li>
+              <li><img src="/assets/images/aselsan.png" alt="ASELSAN" title="ASELSAN" loading="lazy"></li>
+              <li><img src="/assets/images/roketsan.png" alt="ROKETSAN" title="ROKETSAN" loading="lazy"></li>
+              <li><img src="/assets/images/aukr.png" alt="Ankara University Kreiken Observatory" title="Ankara University Kreiken Observatory" loading="lazy"></li>
+              <li><img src="/assets/images/astromed-logo.svg" alt="ASTROMED" title="ASTROMED" loading="lazy"></li>
             </ul>
           </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2016 – 2017</p>
-          <div class="body">
-            <h3>ASTROMED</h3>
-            <p class="what">Technical specialist</p>
-            <p>Advised observatories on telescopes, mounts and equipment, and designed and installed complete systems.</p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2012 – 2016</p>
-          <div class="body">
-            <h3>Ankara University Kreiken Observatory</h3>
-            <p class="what">Part-time researcher</p>
-            <p>Observer and analyst on TÜBİTAK astronomy projects 115F033 and MFAG-113F266, and astronomy lecturer for primary school students.</p>
-          </div>
-        </li>
-      </ol>
-
-      <div class="wrap row subhead">
-        <h3 class="gutter">Education</h3>
-      </div>
-      <ol class="wrap timeline">
-        <li class="row">
-          <p class="gutter when">2017 – 2024</p>
-          <div class="body">
-            <h3>Atatürk University</h3>
-            <p class="what">PhD in Astronomy and Astrophysics</p>
-            <p>Thesis: <cite>Atmospheric profile of the Eastern Anatolia Observatory (DAG) with atmospheric turbulence and seeing observations</cite></p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2013 – 2016</p>
-          <div class="body">
-            <h3>Ankara University</h3>
-            <p class="what">MSc in Astronomy and Space Sciences</p>
-            <p>Thesis: <cite>Analysis program for period changes of eclipsing binary stars: ANGORA</cite></p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2008 – 2013</p>
-          <div class="body">
-            <h3>Ankara University</h3>
-            <p class="what">BSc in Astronomy and Space Sciences</p>
-          </div>
-        </li>
-      </ol>
-
-      <div class="wrap row subhead">
-        <h3 class="gutter">Skills</h3>
-        <dl class="body skills">
-          <div><dt>Instrumentation</dt><dd>Turbulence stations (MASS-DIMM, GDIMM), adaptive optics testbeds, FITS imaging systems, TFOSC.</dd></div>
-          <div><dt>Facilities</dt><dd>Dedicated 35 cm automated photometric station; PI or Co-I on RTT150 (1.5 m), T100 (1.0 m) and the AUKR 80 cm spectrograph.</dd></div>
-          <div><dt>Computation</dt><dd>Python (Astropy, NumPy, SciPy, Skyfield, Photutils), C++, SQL/ADQL, Git, LaTeX, PyQt/PySide.</dd></div>
-          <div><dt>Languages</dt><dd>Turkish (native), English (professional working proficiency, YDS 90/100).</dd></div>
-        </dl>
-      </div>
-
-      <div class="wrap row subhead">
-        <h3 class="gutter">Worked with</h3>
-        <ul class="body partners">
-          <li><img src="./assets/images/dag_logo.png" alt="Eastern Anatolia Observatory (DAG)" title="Eastern Anatolia Observatory (DAG)" loading="lazy"></li>
-          <li><img src="./assets/images/tubitak_logo.png" alt="TÜBİTAK" title="TÜBİTAK" loading="lazy"></li>
-          <li><img src="./assets/images/aselsan.png" alt="ASELSAN" title="ASELSAN" loading="lazy"></li>
-          <li><img src="./assets/images/roketsan.png" alt="ROKETSAN" title="ROKETSAN" loading="lazy"></li>
-          <li><img src="./assets/images/aukr.png" alt="Ankara University Kreiken Observatory" title="Ankara University Kreiken Observatory" loading="lazy"></li>
-          <li><img src="./assets/images/astromed-logo.svg" alt="ASTROMED" title="ASTROMED" loading="lazy"></li>
-        </ul>
-      </div>
+        </div>
+      </details>
     </section>
 
 
     <section class="section" id="tools" aria-labelledby="tools-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="tools-h">Tools</h2>
-        <div class="body tools">
-          <p class="section-note">Small demos that run live on my home server. If the server is offline, they will say so.</p>
-
-          <section class="stats-playground" data-stats data-stats-api="https://ctt-macair.tailba04ff.ts.net/istatistik">
-
-          <h3 class="h3 form-title">Statistics playground</h3>
-
-          <p class="tools-text">
-            Generate a random sample or paste your own numbers. My home server computes descriptive
-            statistics, fits distributions by maximum likelihood (with standard errors, AIC/BIC) and runs a
-            Kolmogorov&ndash;Smirnov test. Sliders update the results automatically.
-          </p>
-
-          <div class="stats-source" role="group" aria-label="Data source">
-            <button type="button" class="stats-tab active" data-stats-source="generate" aria-pressed="true">Generate</button>
-            <button type="button" class="stats-tab" data-stats-source="paste" aria-pressed="false">Paste your data</button>
-          </div>
-
-          <div class="stats-panel" data-stats-panel="generate">
-
-            <label class="stats-field">
-              <span class="stats-label">Distribution</span>
-              <select class="form-input" data-stats-dist>
-                <option value="normal">Normal</option>
-                <option value="uniform">Uniform</option>
-                <option value="exponential">Exponential</option>
-                <option value="lognormal">Lognormal</option>
-                <option value="poisson">Poisson</option>
-                <option value="gamma">Gamma</option>
-              </select>
-            </label>
-
-            <div class="stats-params" data-stats-params></div>
-
-            <div class="stats-row">
-              <label class="stats-field">
-                <span class="stats-label">Sample size N (max 100,000)</span>
-                <input type="number" class="form-input" min="5" max="100000" step="1" value="1000" data-stats-n>
-              </label>
-
-              <div class="stats-field">
-                <label class="stats-label" for="stats-seed">Seed</label>
-                <div class="stats-inline">
-                  <input type="number" class="form-input" id="stats-seed" min="0" max="4294967295" step="1" data-stats-seed>
-                  <button type="button" class="form-btn stats-btn" data-stats-newseed>
-                    <ion-icon name="shuffle-outline"></ion-icon>
-                    <span>New seed</span>
-                  </button>
-                </div>
-              </div>
+      <details class="fold" data-fold>
+        <summary class="wrap fold-head">
+          <h2 class="fold-title" id="tools-h">Tools</h2>
+          <span class="fold-hint">1 interactive tool</span>
+          <span class="fold-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="fold-body">
+          <div class="wrap row">
+            <div class="body">
+              <p class="section-note">Interactive tools that run live on my home server. Each opens on its own page.</p>
+          <ul class="tool-list">
+            <li>
+              <a class="tool-link" href="/tools/statistics/">Statistics playground</a>
+              <p>Generate or paste data; my home server computes descriptive statistics, fits distributions and runs a Kolmogorov–Smirnov test.</p>
+            </li>
+          </ul>
             </div>
-
           </div>
-
-          <div class="stats-panel" data-stats-panel="paste" hidden>
-
-            <label class="stats-field">
-              <span class="stats-label">Your numbers (separated by commas, spaces or new lines; 5&ndash;100,000 values)</span>
-              <textarea class="form-input stats-textarea" rows="5" spellcheck="false" placeholder="2.1, 3.4, 1.9, 5.6, 4.4, 3.3 ..." data-stats-paste></textarea>
-            </label>
-
-            <button type="button" class="form-btn stats-btn" data-stats-analyze-paste>
-              <ion-icon name="analytics-outline"></ion-icon>
-              <span>Analyze pasted data</span>
-            </button>
-
-          </div>
-
-          <div class="stats-row">
-            <div class="stats-field">
-              <span class="stats-label">Histogram bins: <output data-stats-bins-out>auto</output></span>
-              <div class="stats-inline">
-                <input type="range" class="stats-range" min="5" max="200" step="1" value="30" disabled aria-label="Number of bins" data-stats-bins>
-                <label class="stats-check">
-                  <input type="checkbox" checked data-stats-bins-auto>
-                  <span>Auto (Freedman&ndash;Diaconis)</span>
-                </label>
-              </div>
-            </div>
-
-            <label class="stats-field">
-              <span class="stats-label">Fit family</span>
-              <select class="form-input" data-stats-fit>
-                <option value="auto">Auto (all families, ranked by AIC)</option>
-                <option value="normal">Normal</option>
-                <option value="uniform">Uniform</option>
-                <option value="exponential">Exponential</option>
-                <option value="lognormal">Lognormal</option>
-                <option value="poisson">Poisson</option>
-                <option value="gamma">Gamma</option>
-              </select>
-            </label>
-          </div>
-
-          <p class="stats-status" data-stats-status aria-live="polite"></p>
-
-          <div class="stats-plots" data-stats-results>
-            <div class="stats-plot stats-plot-wide" data-stats-plot="hist"></div>
-            <div class="stats-plot" data-stats-plot="qq"></div>
-            <div class="stats-plot" data-stats-plot="index"></div>
-          </div>
-
-          <div class="stats-tables">
-
-            <div>
-              <h4 class="h4 stats-subtitle">Descriptive statistics</h4>
-              <dl class="stats-kv-grid" data-stats-table></dl>
-            </div>
-
-            <div>
-              <h4 class="h4 stats-subtitle">Distribution fit (MLE)</h4>
-              <div class="stats-table-wrap" data-stats-fits></div>
-              <ul class="stats-notes" data-stats-notes></ul>
-            </div>
-
-          </div>
-
-          <button type="button" class="form-btn stats-btn" disabled data-stats-download>
-            <ion-icon name="download-outline"></ion-icon>
-            <span>Download data as CSV</span>
-          </button>
-
-        </section>
-
-          <section class="tools-demo">
-
-          <h3 class="h3 form-title">Addition demo</h3>
-
-          <p class="tools-text">
-            This form calls a small API on my home server.
-            Enter two numbers and the server adds them.
-          </p>
-
-          <form class="form" data-toplama-form>
-
-            <div class="input-wrapper">
-              <input type="text" inputmode="decimal" name="a" class="form-input" placeholder="First number" aria-label="First number" required autocomplete="off">
-
-              <input type="text" inputmode="decimal" name="b" class="form-input" placeholder="Second number" aria-label="Second number" required autocomplete="off">
-            </div>
-
-            <button class="form-btn" type="submit" data-toplama-btn>
-              <ion-icon name="add-circle-outline"></ion-icon>
-              <span>Add</span>
-            </button>
-
-          </form>
-
-          <p class="tools-result" data-toplama-sonuc aria-live="polite"></p>
-
-        </section>
         </div>
-      </div>
+      </details>
     </section>
 
 
     <section class="section" id="contact" aria-labelledby="contact-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="contact-h">Contact</h2>
-        <div class="body contact">
-          <div class="contact-details">
-            <dl>
-              <div><dt>Email</dt><dd><a href="mailto:cihantugrul.tezcan@bogazici.edu.tr">cihantugrul.tezcan@bogazici.edu.tr</a></dd></div>
-              <div><dt>Phone</dt><dd><a href="tel:+905438612852">+90 543 861 28 52</a></dd></div>
-              <div><dt>Address</dt><dd><address>Kandilli Observatory, Boğaziçi University<br>Çengelköy, Üsküdar, Istanbul, Türkiye</address></dd></div>
-            </dl>
-            <iframe class="map" src="https://www.google.com/maps?q=Kandilli+Observatory,+%C3%9Csk%C3%BCdar,+Istanbul&amp;output=embed&amp;hl=en" title="Map of Kandilli Observatory" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          </div>
+      <details class="fold" data-fold>
+        <summary class="wrap fold-head">
+          <h2 class="fold-title" id="contact-h">Contact</h2>
+          <span class="fold-hint">Email, phone, address and a message form</span>
+          <span class="fold-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="fold-body">
+          <div class="wrap row">
+            <div class="body contact">
+              <div class="contact-details">
+                <dl>
+                  <div><dt>Email</dt><dd><a href="mailto:cihantugrul.tezcan@bogazici.edu.tr">cihantugrul.tezcan@bogazici.edu.tr</a></dd></div>
+                  <div><dt>Phone</dt><dd><a href="tel:+905438612852">+90 543 861 28 52</a></dd></div>
+                  <div><dt>Address</dt><dd><address>Kandilli Observatory, Boğaziçi University<br>Çengelköy, Üsküdar, Istanbul, Türkiye</address></dd></div>
+                </dl>
+                <iframe class="map" src="https://www.google.com/maps?q=Kandilli+Observatory,+%C3%9Csk%C3%BCdar,+Istanbul&amp;output=embed&amp;hl=en" title="Map of Kandilli Observatory" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
 
-          <form class="form contact-form" action="mailto:cihantugrul.tezcan@bogazici.edu.tr" method="post" enctype="text/plain" data-form>
-            <p class="form-note">Sending opens your email app with the message ready to go.</p>
-            <label class="field"><span>Name</span>
-              <input type="text" name="fullname" class="form-input" required autocomplete="name" data-form-input></label>
-            <label class="field"><span>Email</span>
-              <input type="email" name="email" class="form-input" required autocomplete="email" data-form-input></label>
-            <label class="field"><span>Message</span>
-              <textarea name="message" class="form-input" rows="6" required data-form-input></textarea></label>
-            <button class="form-btn" type="submit" disabled data-form-btn>Write email</button>
-          </form>
+              <form class="form contact-form" action="mailto:cihantugrul.tezcan@bogazici.edu.tr" method="post" enctype="text/plain" data-form>
+                <p class="form-note">Sending opens your email app with the message ready to go.</p>
+                <label class="field"><span>Name</span>
+                  <input type="text" name="fullname" class="form-input" required autocomplete="name" data-form-input></label>
+                <label class="field"><span>Email</span>
+                  <input type="email" name="email" class="form-input" required autocomplete="email" data-form-input></label>
+                <label class="field"><span>Message</span>
+                  <textarea name="message" class="form-input" rows="6" required data-form-input></textarea></label>
+                <button class="form-btn" type="submit" disabled data-form-btn>Write email</button>
+              </form>
+            </div>
+          </div>
         </div>
-      </div>
+      </details>
     </section>
 
   </main>
@@ -647,15 +536,11 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <p>© 2026 Cihan Tuğrul Tezcan</p>
-      <a href="./gizlilik/">Privacy</a>
+      <a href="/gizlilik/">Privacy</a>
     </div>
   </footer>
 
-  <script src="./assets/js/script.js?v=2026121202"></script>
-  <script src="./assets/js/tools.js?v=2026121202"></script>
-  <script src="./assets/js/statistics.js?v=2026121202"></script>
-  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  <script src="/assets/js/script.js?v=2026121203"></script>
 
 </body>
 

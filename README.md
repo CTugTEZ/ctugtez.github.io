@@ -4,21 +4,48 @@ Personal website of Cihan Tuğrul Tezcan: https://ctugtez.github.io (English) an
 
 ## Editing
 
-`index.html` and `tr/index.html` are generated. Do not edit them by hand; edit the sources in `_build/` and run:
+All pages except `gizlilik/` are generated. Do not edit the HTML by hand; edit the sources in `_build/` and run:
 
 ```sh
 python3 _build/build.py
 ```
 
-- `_build/build.py`: page template; English and Turkish text side by side as `T('English', 'Türkçe')`.
-- `_build/pubs.json`: publications (title, link, year, venue, English summary, categories separated by `|`).
-  Turkish summaries are in `PUB_TR` in `build.py`, in the same order.
-- `_build/tools_block.html`: markup of the Tools demos.
+- `_build/build.py`: page templates; English and Turkish text side by side as `T('English', 'Türkçe')`.
+- `_build/pubs.json`: publications (title, link, year, venue / venue_tr, summary / summary_tr, topics).
+  `topics` must be values listed in `FILTERS` in `build.py`.
+- `_build/tools/*.html`: one file per tool (see below).
+
+Output: `index.html`, `tools/`, `tools/<slug>/`, and the same under `tr/`.
 
 After changing CSS or JS, bump `V` in `build.py` so browsers fetch the new files.
 The `_build` folder is not published by GitHub Pages (folders starting with `_` are skipped).
 
-Other files: `assets/css/site.css`, `assets/js/` (`script.js` filters/form/language, `statistics.js` and `tools.js` for the
-home-server demos), `gizlilik/` (privacy policy).
+## Adding a tool
+
+Create `_build/tools/<slug>.html`:
+
+```html
+<!--tool
+{
+  "slug": "my-tool",
+  "order": 20,
+  "title": ["English title", "Türkçe başlık"],
+  "summary": ["One line for the list.", "Liste için tek satır."],
+  "intro": ["Longer intro shown on the tool page (optional).", "Araç sayfasındaki giriş (isteğe bağlı)."],
+  "scripts": ["my-tool.js"],
+  "ionicons": false
+}
+-->
+<section data-my-tool>
+  <label>{{Value||Değer}} <input class="form-input"></label>
+</section>
+```
+
+Write bilingual text inside the markup as `{{English||Türkçe}}`. Put the script in `assets/js/`; it can read
+`document.documentElement.lang` to pick its language. Run the build: the tool gets `/tools/<slug>/` and `/tr/tools/<slug>/`,
+and appears in the Tools lists on the main page and on `/tools/`.
+
+Other files: `assets/css/site.css`, `assets/js/` (`script.js` filters/form/language, `statistics.js` for the
+statistics tool), `gizlilik/` (privacy policy).
 
 Originally started from the vCard template by codewithsadee (see `LICENSE`); the current design is a custom rewrite.

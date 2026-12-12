@@ -1,115 +1,65 @@
 #!/usr/bin/env python3
-"""Build the English (/) and Turkish (/tr/) pages of ctugtez.github.io.
+"""Generate every page of ctugtez.github.io in English and Turkish.
 
-usage: python3 _build/build.py        (run from anywhere; writes index.html and tr/index.html)
+usage: python3 _build/build.py            (run from anywhere)
+
+Writes:
+  index.html, tr/index.html                         main page
+  tools/index.html, tr/tools/index.html             list of tools
+  tools/<slug>/index.html, tr/tools/<slug>/...      one page per tool
 
 Sources next to this script:
-  pubs.json         publications (English summary, venue, link, categories "a|b")
-  tools_block.html  markup of the Tools demos (statistics playground + addition demo)
-Turkish strings live in this file (PUB_TR, T('en', 'tr') calls, STATS_TR, TOPLAMA_EN).
+  pubs.json        publications; "topics" must match the FILTERS values below
+  tools/*.html     one file per tool: a <!--tool {json} --> header, then the tool's markup.
+                   Inside the markup write bilingual text as {{English||Türkçe}}.
+Page text is written as T('English', 'Türkçe') in this file.
 The _build folder starts with an underscore, so GitHub Pages does not publish it.
 """
-import json, math, os, random, sys
-from collections import OrderedDict
+import glob, html, json, math, os, random, re, sys
 
-D = os.path.dirname(os.path.abspath(__file__)) + '/'
-ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '2026121202'
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
+SITE = 'https://ctugtez.github.io'
+V = '2026121203'                      # bump after changing CSS/JS so browsers refetch
+CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
-pubs = json.load(open(D + 'pubs.json'))
-tools = open(D + 'tools_block.html').read()
-i = tools.index('<section class="stats-playground"')
-TOPLAMA, STATS = tools[:i].strip(), tools[i:].strip()
-
-# Turkish one-line summaries, same order as pubs.json
-PUB_TR = [
-    "16 teleskoptan yetmiş gün boyunca toplanan eşgüdümlü fotometri, yıldızlararası kuyrukluyıldız 3I/ATLAS'ın günberi öncesi parlaklığını ve toz etkinliğini izliyor.",
-    "DAG türbülans profil istasyonunu, atmosfer koşullarını kesintisiz ve özerk izleyen tam robotik bir sisteme dönüştürüyor.",
-    "4 m DAG teleskobunun uyarlanır optiği için uygun doğal kılavuz yıldızların gökyüzünde ne sıklıkla bulunduğunu sayısal olarak ortaya koyuyor.",
-    "Gaia astrometrisinde belirlenen çift asteroit adaylarını, geniş bir uluslararası ağın gözlediği yıldız örtülmeleriyle sınıyor.",
-    "20 sıcak Jüpiter'in geçiş zamanlamalarını gelgit modelleriyle birleştiriyor; yörünge dönemi değişimi yalnızca WASP-12 b, TrES-1 b ve WASP-121 b'de bulunuyor.",
-    "DAG'da türbülans gözlemlerini gözlemevi kontrol sisteminin bir parçası olarak otomatikleştiren ATLAS yazılımını tanıtıyor.",
-    "16 geçiş yapan gezegenin efemerislerini güncelliyor ve XO-2 b'de yörünge küçülmesine işaret eden bulgular sunuyor.",
-    "Türkiye'deki beş gözlemevinden yürütülen uzun soluklu geçiş ve tutulma zamanlaması programını, TrES-5 örneği üzerinden özetliyor.",
-    "Yörünge küçülmesinin saptanması için en iyi adaylardan biri olan KELT-1 b'de yörünge dönemi değişimlerini araştırıyor.",
-    "10 ötegezegenin geçiş zamanlarını türdeş biçimde yeniden ölçerek efemerislerini iyileştiriyor ve gelgit kaynaklı küçülmeyi sınırlıyor.",
-    "Atatürk Üniversitesi'ndeki (Erzurum) 50 cm'lik ATA50 teleskobuyla yapılan fotometrik gözlemleri anlatıyor.",
-    "Çevresel ve meteorolojik koşulları kaydedip çözümleyen otomatik bir sistem geliştiriyor.",
-    "DAG teleskobunun aktif optiği için kullanılabilecek kılavuz yıldızların gökyüzü kapsamını Gaia DR2 ile kestiriyor.",
-    "4 m DAG teleskobu için geliştirilen gözlem önerisi aracını tanıtıyor.",
-    "Odak düzlemi ve uyarlanır optik aletlerini sınamak için DAG koşullarını taklit eden bir laboratuvar türbülans üreteci tasarlıyor.",
-    "DAG'da 2012'den bu yana işletilen meteoroloji ve görüş (seeing) izleme ağını sunuyor.",
-    "Meteorolojiyi, görüşü, bulutluluğu ve gökyüzü parlaklığını ölçen otomatik bir istasyonu tasarlayıp kuruyor ve sınıyor.",
-    "Bir grup örten çift yıldız için yeni minimum zamanları bildiriyor.",
-    "ISON kuyrukluyıldızının komasını görüntüleyen küresel profesyonel–amatör kampanyanın sonuçlarını sunuyor.",
-    "Örten çiftlerin yörünge dönemi değişimlerini (O−C) modelleyen Python aracı ANGORA'yı tanıtıyor.",
-    "Örten çift yıldızların yeni minimum zamanlarını ve geçiş yapan ötegezegenlerin geçiş ortası zamanlarını bildiriyor.",
-    "Örten çift yıldızların yeni minimum zamanlarını ve geçiş yapan ötegezegenlerin geçiş ortası zamanlarını bildiriyor.",
-    "Pegasus'taki iki değen çiftin ışık ve dikine hız eğrilerini Wilson–Devinney koduyla çözümlüyor.",
-    "Odak dışı fotometrinin, gezegen özelliklerini ölçmek için gereken yüksek duyarlıklı geçiş ışık eğrilerini nasıl sağladığını gösteriyor.",
-    "Çevre-çift gezegenleri aramak için düşük kütleli örten çiftleri zamanlayan bir ağ kampanyasını tanıtıyor.",
-]
-assert len(PUB_TR) == len(pubs)
-VENUE_TR = {'arXiv preprint': 'arXiv ön baskısı', 'arXiv preprint (GaiaMoons)': 'arXiv ön baskısı (GaiaMoons)',
-            'Project report': 'Proje raporu'}
+pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
 
 FILTERS = [('exoplanets', 'Exoplanets', 'Ötegezegenler'),
            ('binary stars', 'Binary Stars', 'Çift yıldızlar'),
            ('solar system', 'Solar System', 'Güneş Sistemi'),
            ('turbulence & ao', 'Turbulence & AO', 'Türbülans ve uyarlanır optik'),
            ('instrumentation & software', 'Instrumentation & Software', 'Alet ve yazılım')]
-
-# tools block wording per language
-STATS_TR = [
-    ('>Statistics playground<', '>İstatistik aracı<'),
-    ('''Generate a random sample or paste your own numbers. My home server computes descriptive
-            statistics, fits distributions by maximum likelihood (with standard errors, AIC/BIC) and runs a
-            Kolmogorov&ndash;Smirnov test. Sliders update the results automatically.''',
-     '''Rastgele bir örneklem üretin ya da kendi sayılarınızı yapıştırın. Ev sunucum betimsel istatistikleri
-            hesaplar, dağılımları en çok olabilirlik yöntemiyle uyarlar (standart hatalar ve AIC/BIC ile) ve
-            Kolmogorov&ndash;Smirnov testi uygular. Kaydırıcılar sonuçları anında günceller.'''),
-    ('aria-label="Data source"', 'aria-label="Veri kaynağı"'),
-    ('aria-pressed="true">Generate<', 'aria-pressed="true">Üret<'),
-    ('>Paste your data<', '>Kendi verini yapıştır<'),
-    ('>Distribution<', '>Dağılım<'),
-    ('>Uniform<', '>Düzgün<'),
-    ('>Exponential<', '>Üstel<'),
-    ('>Lognormal<', '>Log-normal<'),
-    ('Sample size N (max 100,000)', 'Örneklem büyüklüğü N (en fazla 100.000)'),
-    ('for="stats-seed">Seed<', 'for="stats-seed">Tohum<'),
-    ('<span>New seed</span>', '<span>Yeni tohum</span>'),
-    ('Your numbers (separated by commas, spaces or new lines; 5&ndash;100,000 values)',
-     'Sayılarınız (virgül, boşluk ya da yeni satırla ayrılmış; 5&ndash;100.000 değer)'),
-    ('<span>Analyze pasted data</span>', '<span>Yapıştırılan veriyi analiz et</span>'),
-    ('Histogram bins: <output data-stats-bins-out>auto</output>', 'Histogram aralık sayısı: <output data-stats-bins-out>otomatik</output>'),
-    ('aria-label="Number of bins"', 'aria-label="Aralık sayısı"'),
-    ('<span>Auto (Freedman&ndash;Diaconis)</span>', '<span>Otomatik (Freedman&ndash;Diaconis)</span>'),
-    ('>Fit family<', '>Uyum ailesi<'),
-    ('Auto (all families, ranked by AIC)', 'Otomatik (tüm aileler, AIC’ye göre sıralı)'),
-    ('>Descriptive statistics<', '>Betimsel istatistikler<'),
-    ('>Distribution fit (MLE)<', '>Dağılım uyumu (en çok olabilirlik)<'),
-    ('<span>Download data as CSV</span>', '<span>Veriyi CSV olarak indir</span>'),
-]
-TOPLAMA_EN = [
-    ('>Toplama demo<', '>Addition demo<'),
-    ('''Bu form, ev sunucumda çalışan küçük bir API'yi çağırır.
-            İki sayı girin; toplam sunucuda hesaplanır.''',
-     '''This form calls a small API on my home server.
-            Enter two numbers and the server adds them.'''),
-    ('placeholder="Birinci sayı" aria-label="Birinci sayı"', 'placeholder="First number" aria-label="First number"'),
-    ('placeholder="İkinci sayı" aria-label="İkinci sayı"', 'placeholder="Second number" aria-label="Second number"'),
-    ('<span>Topla</span>', '<span>Add</span>'),
-]
+_known = {f[0] for f in FILTERS}
+for p in pubs:
+    assert set(p['topics']) <= _known, (p['title'], p['topics'])
 
 
-def swap(block, pairs):
-    for a, b in pairs:
-        assert a in block, a[:50]
-        block = block.replace(a, b)
-    return block
+# ---------------------------------------------------------------- tools
+def load_tools():
+    tools = []
+    for path in sorted(glob.glob(os.path.join(HERE, 'tools', '*.html'))):
+        src = open(path).read()
+        m = re.match(r'\s*<!--tool\s*(\{.*?\})\s*-->\s*', src, re.S)
+        assert m, path + ': missing <!--tool {...} --> header'
+        meta = json.loads(m.group(1))
+        meta['body'] = src[m.end():]
+        meta.setdefault('scripts', [])
+        meta.setdefault('ionicons', False)
+        meta.setdefault('order', 100)
+        tools.append(meta)
+    return sorted(tools, key=lambda t: (t['order'], t['slug']))
 
 
-# ---------------------------------------------------------------- light curve (same for both)
+TOOLS = load_tools()
+
+
+def bilingual(text, tr):
+    """{{English||Türkçe}} -> one language"""
+    return re.sub(r'\{\{(.*?)\|\|(.*?)\}\}', lambda m: m.group(2 if tr else 1), text, flags=re.S)
+
+
+# ---------------------------------------------------------------- light curve (hero)
 random.seed(7)
 W, H, BASE, DEPTH = 1200, 200, 62, 78
 T0, HALF, ING = 790, 118, 30
@@ -126,132 +76,399 @@ def model(x):
     return DEPTH * (0.86 + 0.14 * math.sqrt(max(0.0, 1 - r * r)))
 
 
-pts = []
+_pts = []
 for k in range(260):
     x = 8 + k * (W - 16) / 259
-    y = BASE + model(x) + random.gauss(0, 5.2)
-    pts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.1"/>')
-line = ' '.join(f'{"M" if k == 0 else "L"}{x:.1f} {BASE + model(x):.2f}'
-                for k, x in enumerate(range(0, W + 1, 4)))
+    _pts.append(f'<circle cx="{x:.1f}" cy="{BASE + model(x) + random.gauss(0, 5.2):.1f}" r="2.1"/>')
+_line = ' '.join(f'{"M" if k == 0 else "L"}{x:.1f} {BASE + model(x):.2f}' for k, x in enumerate(range(0, W + 1, 4)))
 LIGHTCURVE = f'''<figure class="lightcurve" aria-hidden="true">
         <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" focusable="false">
-          <g class="lc-points">{''.join(pts)}</g>
-          <path class="lc-model" d="{line}"/>
+          <g class="lc-points">{''.join(_pts)}</g>
+          <path class="lc-model" d="{_line}"/>
         </svg>
       </figure>'''
 
-esc = lambda t: t.replace('&', '&amp;')
+esc = html.escape
 
 
-def build(lang):
-    tr = lang == 'tr'
-    T = (lambda en, t: t) if tr else (lambda en, t: en)
-    A = '../' if tr else './'                      # asset prefix
-    CV = A + 'assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
+# ---------------------------------------------------------------- shared page parts
+class Page:
+    def __init__(self, lang, path):
+        """path: English path, e.g. '/', '/tools/', '/tools/statistics/'"""
+        self.lang, self.tr = lang, lang == 'tr'
+        self.path = path
+        self.url_path = ('/tr' + path) if self.tr else path
+        self.home = '/tr/' if self.tr else '/'
 
-    # publications
-    groups = OrderedDict()
-    for n, p in enumerate(pubs):
-        groups.setdefault(p['year'], []).append((n, p))
-    pub_html = []
-    for year, ps in groups.items():
-        rows = []
-        for n, p in ps:
-            cat = p['cat'].replace('&amp;', '&')
-            venue = VENUE_TR.get(p['venue'], p['venue']) if tr else p['venue']
-            text = PUB_TR[n] if tr else p['text']
-            rows.append(f'''            <li class="pub" data-filter-item data-category="{esc(cat)}">
-              <a class="pub-title" href="{p['href']}" target="_blank" rel="noopener">{p['title']}</a>
-              <p class="pub-venue">{venue}</p>
-              <p class="pub-text">{text}</p>
-            </li>''')
-        pub_html.append(f'''        <div class="year-group" data-year-group>
-          <h3 class="gutter year">{year}</h3>
-          <ol class="pub-list">
-{chr(10).join(rows)}
-          </ol>
-        </div>''')
-    filter_btns = '\n'.join(
-        f'            <button type="button" class="chip" data-filter-btn data-value="{esc(v)}" aria-pressed="false">{esc(T(en, t))}</button>'
-        for v, en, t in FILTERS)
+    def T(self, en, tr):
+        return tr if self.tr else en
 
-    stats = swap(STATS, STATS_TR) if tr else STATS
-    toplama = TOPLAMA if tr else swap(TOPLAMA, TOPLAMA_EN)
-
-    title = T('Cihan Tuğrul Tezcan, PhD — Observational Astronomer', 'Dr. Cihan Tuğrul Tezcan — Gözlemsel Astronom')
-    desc = T('Observational astronomer at Kandilli Observatory, Boğaziçi University. Exoplanet transit timing, atmospheric turbulence, adaptive optics and observatory instrumentation.',
-             'Boğaziçi Üniversitesi Kandilli Rasathanesi’nde gözlemsel astronom. Ötegezegen geçiş zamanlaması, atmosferik türbülans, uyarlanır optik ve gözlemevi aletleri.')
-    url = 'https://ctugtez.github.io/' + ('tr/' if tr else '')
-
-    # On the English page only: send first-time visitors whose browser prefers Turkish to /tr/,
-    # and respect a language the visitor picked earlier with the switch.
-    redirect = '' if tr else '''
+    def head(self, title, desc):
+        T = self.T
+        # English pages only: send first-time visitors whose browser prefers Turkish to the Turkish page,
+        # and respect the language picked earlier with the switch (?lang=en always stays English).
+        redirect = '' if self.tr else '''
   <script>
     (function () {
+      if (/[?&]lang=en\\b/.test(location.search)) return;
       var pick = null;
       try { pick = localStorage.getItem('lang'); } catch (e) {}
       var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-      if (/[?&]lang=en\\b/.test(location.search)) return;
-      if (pick === 'tr' || (!pick && /^tr\\b/i.test(nav))) location.replace('./tr/' + location.hash);
+      if (pick === 'tr' || (!pick && /^tr\\b/i.test(nav))) location.replace('/tr' + location.pathname + location.hash);
     })();
   </script>'''
-
-    page = f'''<!DOCTYPE html>
-<html lang="{lang}">
+        return f'''<!DOCTYPE html>
+<html lang="{self.lang}">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title}</title>{redirect}
-  <meta name="description" content="{desc}">
+  <title>{esc(title)}</title>{redirect}
+  <meta name="description" content="{esc(desc)}">
   <meta name="author" content="Cihan Tuğrul Tezcan">
   <meta name="theme-color" content="#EEF1F4">
-  <link rel="canonical" href="{url}">
-  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/">
-  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/">
-  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/">
+  <link rel="canonical" href="{SITE}{self.url_path}">
+  <link rel="alternate" hreflang="en" href="{SITE}{self.path}">
+  <link rel="alternate" hreflang="tr" href="{SITE}/tr{self.path}">
+  <link rel="alternate" hreflang="x-default" href="{SITE}{self.path}">
 
-  <meta property="og:type" content="profile">
+  <meta property="og:type" content="{'profile' if self.path == '/' else 'website'}">
   <meta property="og:locale" content="{T('en_US', 'tr_TR')}">
   <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
-  <meta property="og:title" content="{title}">
-  <meta property="og:description" content="{desc}">
-  <meta property="og:url" content="{url}">
-  <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
+  <meta property="og:title" content="{esc(title)}">
+  <meta property="og:description" content="{esc(desc)}">
+  <meta property="og:url" content="{SITE}{self.url_path}">
+  <meta property="og:image" content="{SITE}/assets/images/ctt_photo.jpg">
   <meta name="twitter:card" content="summary">
 
-  <link rel="icon" href="{A}assets/images/icon-observational.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{A}assets/css/site.css?v={V}">
+  <link rel="stylesheet" href="/assets/css/site.css?v={V}">
 </head>
+'''
 
+    def topbar(self):
+        T = self.T
+        on_home = self.path == '/'
+        sec = (lambda s: '#' + s) if on_home else (lambda s: self.home + '#' + s)
+        tools_href = sec('tools')
+        en_href = self.path + '?lang=en' if self.tr else self.path
+        tr_href = '/tr' + self.path
+        cur = ' aria-current="page"'
+        return f'''
 <body>
 
   <a class="skip" href="#main">{T('Skip to content', 'İçeriğe geç')}</a>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="topbar-name" href="#top">C. T. Tezcan</a>
+      <a class="topbar-name" href="{'#top' if on_home else self.home}">C. T. Tezcan</a>
       <nav aria-label="{T('Sections', 'Bölümler')}">
         <ul class="nav">
-          <li><a href="#research">{T('Research', 'Araştırma')}</a></li>
-          <li><a href="#publications">{T('Publications', 'Yayınlar')}</a></li>
-          <li><a href="#experience">{T('Experience', 'Deneyim')}</a></li>
-          <li><a href="#tools">{T('Tools', 'Araçlar')}</a></li>
-          <li><a href="#contact">{T('Contact', 'İletişim')}</a></li>
+          <li><a href="{sec('research')}">{T('Research', 'Araştırma')}</a></li>
+          <li><a href="{sec('publications')}">{T('Publications', 'Yayınlar')}</a></li>
+          <li><a href="{sec('experience')}">{T('Experience', 'Deneyim')}</a></li>
+          <li><a href="{tools_href}"{'' if on_home else cur if self.path.startswith('/tools/') else ''}>{T('Tools', 'Araçlar')}</a></li>
+          <li><a href="{sec('contact')}">{T('Contact', 'İletişim')}</a></li>
         </ul>
       </nav>
       <ul class="lang" aria-label="{T('Language', 'Dil')}">
-        <li><a href="{'../?lang=en' if tr else './'}" hreflang="en" lang="en" data-lang-link{'' if tr else ' aria-current="page"'} title="English">EN</a></li>
-        <li><a href="{'./' if tr else './tr/'}" hreflang="tr" lang="tr" data-lang-link{' aria-current="page"' if tr else ''} title="Türkçe">TR</a></li>
+        <li><a href="{en_href}" hreflang="en" lang="en" data-lang-link{'' if self.tr else cur} title="English">EN</a></li>
+        <li><a href="{tr_href}" hreflang="tr" lang="tr" data-lang-link{cur if self.tr else ''} title="Türkçe">TR</a></li>
       </ul>
     </div>
   </header>
+'''
 
+    def footer(self, scripts=(), ionicons=False):
+        T = self.T
+        tags = [f'  <script src="/assets/js/script.js?v={V}"></script>']
+        tags += [f'  <script src="/assets/js/{s}?v={V}"></script>' for s in scripts]
+        if ionicons:
+            tags += ['  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>',
+                     '  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>']
+        return f'''
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Cihan Tuğrul Tezcan</p>
+      <a href="/gizlilik/">{T('Privacy', 'Gizlilik')}</a>
+    </div>
+  </footer>
+
+{chr(10).join(tags)}
+
+</body>
+
+</html>
+'''
+
+    def write(self, content):
+        out = os.path.join(ROOT, self.url_path.lstrip('/'), 'index.html')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        open(out, 'w').write(content)
+        print('wrote', os.path.relpath(out, ROOT))
+
+
+def fold(pg, sid, title, hint, body):
+    """A collapsible section: closed by default, opens and closes from its title row."""
+    return f'''
+    <section class="section" id="{sid}" aria-labelledby="{sid}-h">
+      <details class="fold" data-fold>
+        <summary class="wrap fold-head">
+          <h2 class="fold-title" id="{sid}-h">{title}</h2>
+          <span class="fold-hint">{hint}</span>
+          <span class="fold-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="fold-body">
+{body}
+        </div>
+      </details>
+    </section>
+'''
+
+
+def tool_list(pg, cls='tool-list'):
+    items = []
+    for t in TOOLS:
+        i = 1 if pg.tr else 0
+        items.append(f'''            <li>
+              <a class="tool-link" href="{'/tr' if pg.tr else ''}/tools/{t['slug']}/">{esc(t['title'][i])}</a>
+              <p>{esc(t['summary'][i])}</p>
+            </li>''')
+    return f'''          <ul class="{cls}">
+{chr(10).join(items)}
+          </ul>'''
+
+
+# ---------------------------------------------------------------- main page
+def main_page(lang):
+    pg = Page(lang, '/')
+    T = pg.T
+    tr = pg.tr
+
+    # publications grouped by year
+    groups = {}
+    for p in pubs:
+        groups.setdefault(p['year'], []).append(p)
+    pub_html = []
+    for year in sorted(groups, reverse=True):
+        rows = []
+        for p in groups[year]:
+            rows.append(f'''              <li class="pub" data-filter-item data-category="{esc('|'.join(p['topics']))}">
+                <a class="pub-title" href="{esc(p['href'])}" target="_blank" rel="noopener">{esc(p['title'])}</a>
+                <p class="pub-venue">{esc(p['venue_tr'] if tr else p['venue'])}</p>
+                <p class="pub-text">{esc(p['summary_tr'] if tr else p['summary'])}</p>
+              </li>''')
+        pub_html.append(f'''          <div class="year-group" data-year-group>
+            <h3 class="gutter year">{year}</h3>
+            <ol class="pub-list">
+{chr(10).join(rows)}
+            </ol>
+          </div>''')
+    filter_btns = '\n'.join(
+        f'              <button type="button" class="chip" data-filter-btn data-value="{esc(v)}" aria-pressed="false">{esc(T(en, t))}</button>'
+        for v, en, t in FILTERS)
+    years = sorted(groups)
+    n = len(pubs)
+
+    research = f'''          <div class="wrap row">
+            <div class="body">
+              <div class="prose">
+{T("""                <p>I lecture at Boğaziçi University and lead the technical and scientific modernisation of Kandilli Observatory,
+                  Türkiye’s historic observatory: rebuilding its photometric instruments and laboratory testbeds, and running a
+                  dedicated 35 cm automated photometric monitoring station. I am also Vice President of the Turkish Astronomical
+                  Society (TAD).</p>
+                <p>Over nine years I have worked on atmospheric turbulence profiling, adaptive optics and 1–4 m class telescopes
+                  (DAG 4 m, RTT150, T100). At the Eastern Anatolia Observatory (DAG) I designed and operated the turbulence profiling
+                  station and took part in the 4 m telescope from factory acceptance to first light. My research centres on precise
+                  time-domain photometry of exoplanets, eclipsing binaries and small Solar System bodies, supported by Python data
+                  pipelines and statistics.</p>""",
+"""                <p>Boğaziçi Üniversitesi’nde ders veriyor ve Türkiye’nin tarihi gözlemevi Kandilli Rasathanesi’nin teknik ve bilimsel
+                  modernizasyonunu yürütüyorum: fotometrik aletlerini ve laboratuvar test düzeneklerini yeniden kuruyor, 35 cm’lik
+                  otomatik bir fotometrik izleme istasyonunu işletiyorum. Aynı zamanda Türk Astronomi Derneği’nin (TAD) başkan
+                  yardımcısıyım.</p>
+                <p>Dokuz yılı aşkın süredir atmosferik türbülans profillemesi, uyarlanır optik ve 1–4 m sınıfı teleskoplar
+                  (DAG 4 m, RTT150, T100) üzerinde çalışıyorum. Doğu Anadolu Gözlemevi’nde (DAG) türbülans profil istasyonunu tasarlayıp
+                  işlettim ve 4 m teleskobun fabrika kabulünden ilk ışığına kadar her aşamasında yer aldım. Araştırmalarım ötegezegenlerin,
+                  örten çift yıldızların ve küçük Güneş Sistemi cisimlerinin duyarlı zaman-alanı fotometrisine odaklanıyor; bunu Python
+                  veri hatları ve istatistikle destekliyorum.</p>""")}
+              </div>
+
+              <dl class="areas">
+                <div>
+                  <dt>{T('Exoplanets and time-domain astrophysics', 'Ötegezegenler ve zaman-alanı astrofiziği')}</dt>
+                  <dd>{T('Precise transit and eclipse times that reveal orbital decay and timing variations in hot Jupiters and eclipsing binaries.',
+                         'Sıcak Jüpiterlerde ve örten çiftlerde yörünge küçülmesini ve zamanlama değişimlerini ortaya çıkaran duyarlı geçiş ve tutulma zamanları.')}</dd>
+                </div>
+                <div>
+                  <dt>{T('Atmospheric turbulence and adaptive optics', 'Atmosferik türbülans ve uyarlanır optik')}</dt>
+                  <dd>{T('MASS-DIMM and GDIMM profiling to characterise observatory sites and guide adaptive optics design for large telescopes.',
+                         'Gözlemevi yerlerini nitelendirmek ve büyük teleskopların uyarlanır optik tasarımına yön vermek için MASS-DIMM ve GDIMM profillemesi.')}</dd>
+                </div>
+                <div>
+                  <dt>{T('Observatory instrumentation', 'Gözlemevi aletleri')}</dt>
+                  <dd>{T('Designing, building and commissioning telescope instruments, now focused on the modernisation of Kandilli Observatory.',
+                         'Teleskop aletlerinin tasarımı, yapımı ve devreye alınması; bugün Kandilli Rasathanesi’nin modernizasyonuna odaklı.')}</dd>
+                </div>
+                <div>
+                  <dt>{T('Astronomical data science', 'Astronomik veri bilimi')}</dt>
+                  <dd>{T('Python pipelines that turn raw images and sensor data into calibrated, publication-ready measurements.',
+                         'Ham görüntüleri ve sensör verilerini kalibre edilmiş, yayına hazır ölçümlere dönüştüren Python veri hatları.')}</dd>
+                </div>
+                <div>
+                  <dt>{T('Space surveillance and tracking', 'Uzay gözetimi ve izleme')}</dt>
+                  <dd>{T('Optical techniques to detect, track and identify artificial objects in Earth orbit.',
+                         'Dünya yörüngesindeki yapay cisimleri saptamak, izlemek ve tanımlamak için optik yöntemler.')}</dd>
+                </div>
+                <div>
+                  <dt>{T('Teaching and community', 'Eğitim ve topluluk')}</dt>
+                  <dd>{T('Teaching astronomy at Boğaziçi University and helping coordinate the national research community through TAD.',
+                         'Boğaziçi Üniversitesi’nde astronomi dersleri ve TAD aracılığıyla ulusal araştırma topluluğunun eşgüdümüne katkı.')}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>'''
+
+    publications = f'''          <div class="wrap row">
+            <div class="body">
+              <p class="section-note">{T('Newest first. The complete list is on', 'En yeniden eskiye. Tam liste')}
+                <a href="https://orcid.org/0000-0003-2253-9499" target="_blank" rel="noopener">ORCID</a>{T('.', '’de.')}</p>
+              <div class="filters" role="group" aria-label="{T('Filter publications by topic', 'Yayınları konuya göre süz')}">
+                <button type="button" class="chip" data-filter-btn data-value="all" aria-pressed="true">{T('All', 'Tümü')}</button>
+{filter_btns}
+              </div>
+              <p class="pub-count" data-pub-count aria-live="polite">{n} {T('papers', 'yayın')}</p>
+            </div>
+          </div>
+          <div class="wrap pubs">
+{chr(10).join(pub_html)}
+          </div>'''
+
+    def job(when, org, role, text):
+        return f'''            <li class="row">
+              <p class="gutter when">{when}</p>
+              <div class="body">
+                <h3>{org}</h3>
+                <p class="what">{role}</p>
+                {text}
+              </div>
+            </li>'''
+
+    now = T('now', 'günümüz')
+    experience = f'''          <div class="wrap row">
+            <div class="body">
+              <p class="section-note"><a href="{CV}" target="_blank">{T('Full CV (PDF, November 2026)', 'Ayrıntılı özgeçmiş (PDF, Kasım 2026, İngilizce)')}</a></p>
+            </div>
+          </div>
+
+          <ol class="wrap timeline">
+{job('2024 – ' + now, T('Boğaziçi University, Kandilli Observatory', 'Boğaziçi Üniversitesi, Kandilli Rasathanesi'),
+     T('Senior researcher and lecturer', 'Kıdemli araştırmacı ve öğretim görevlisi'),
+     '<p>' + T('Directing the technical and scientific refurbishment of Türkiye’s historic observatory and rebuilding its photometric instruments and laboratory testbeds. Managing a dedicated 35 cm automated photometric monitoring facility and supervising graduate observing workflows.',
+               'Türkiye’nin tarihi gözlemevinin teknik ve bilimsel yenilenmesini yönetiyor, fotometrik aletlerini ve laboratuvar test düzeneklerini yeniden kuruyorum. 35 cm’lik otomatik fotometrik izleme tesisini işletiyor ve lisansüstü gözlem çalışmalarını yönlendiriyorum.') + '</p>')}
+{job('2024 – ' + now, T('Turkish Astronomical Society (TAD)', 'Türk Astronomi Derneği (TAD)'), T('Vice President', 'Başkan yardımcısı'),
+     '<p>' + T('Coordinating national research infrastructure, community telescope allocations, early-career initiatives and international observing network partnerships.',
+               'Ulusal araştırma altyapısı, topluluk teleskop zamanı dağıtımı, genç araştırmacı girişimleri ve uluslararası gözlem ağı ortaklıklarının eşgüdümünü yürütüyorum.') + '</p>')}
+{job('2017 – 2024', T('Eastern Anatolia Observatory (DAG) and Atatürk University', 'Doğu Anadolu Gözlemevi (DAG) ve Atatürk Üniversitesi'),
+     T('Research astronomer', 'Araştırmacı astronom'),
+     '<ul class="points">' + ''.join('<li>' + x + '</li>' for x in [
+         T('Designed, built and operated the GDIMM / MASS-DIMM turbulence station for the DAG 4 m telescope and wrote its Python seeing-reduction pipelines.',
+           'DAG 4 m teleskobu için GDIMM / MASS-DIMM türbülans istasyonunu tasarladım, kurdum ve işlettim; görüş indirgeme yazılımlarını Python ile yazdım.'),
+         T('Designed and calibrated a laboratory turbulence generator for adaptive optics testbeds.',
+           'Uyarlanır optik test düzenekleri için bir laboratuvar türbülans üreteci tasarlayıp kalibre ettim.'),
+         T('Took part in the DAG 4 m telescope from factory acceptance testing to on-site commissioning and first light.',
+           'DAG 4 m teleskobunun fabrika kabul testlerinden sahada devreye alınmasına ve ilk ışığına kadar her aşamasında yer aldım.'),
+         T('Led multi-band transit and eclipsing binary timing observations on 0.5 m, 1 m and 1.5 m telescopes, and maintained the ATA50 telescope.',
+           '0,5 m, 1 m ve 1,5 m teleskoplarla çok bantlı geçiş ve örten çift zamanlama gözlemlerini yönettim; ATA50 teleskobunun bakımını üstlendim.')]) + '</ul>')}
+{job('2016 – 2017', 'ASTROMED', T('Technical specialist', 'Teknik uzman'),
+     '<p>' + T('Advised observatories on telescopes, mounts and equipment, and designed and installed complete systems.',
+               'Gözlemevlerine teleskop, kundak ve ekipman konusunda danışmanlık verdim; eksiksiz sistemler tasarlayıp kurdum.') + '</p>')}
+{job('2012 – 2016', T('Ankara University Kreiken Observatory', 'Ankara Üniversitesi Kreiken Rasathanesi'), T('Part-time researcher', 'Yarı zamanlı araştırmacı'),
+     '<p>' + T('Observer and analyst on TÜBİTAK astronomy projects 115F033 and MFAG-113F266, and astronomy lecturer for primary school students.',
+               '115F033 ve MFAG-113F266 numaralı TÜBİTAK astronomi projelerinde gözlemci ve analist; ilkokul öğrencilerine astronomi eğitmeni.') + '</p>')}
+          </ol>
+
+          <div class="wrap row subhead">
+            <h3 class="gutter">{T('Education', 'Eğitim')}</h3>
+          </div>
+          <ol class="wrap timeline">
+{job('2017 – 2024', T('Atatürk University', 'Atatürk Üniversitesi'), T('PhD in Astronomy and Astrophysics', 'Astronomi ve Astrofizik, doktora'),
+     '<p>' + T('Thesis: <cite>Atmospheric profile of the Eastern Anatolia Observatory (DAG) with atmospheric turbulence and seeing observations</cite>',
+               'Tez: <cite>Atmosferik türbülans ve görüş gözlemleriyle Doğu Anadolu Gözlemevi’nin (DAG) atmosferik profili</cite>') + '</p>')}
+{job('2013 – 2016', T('Ankara University', 'Ankara Üniversitesi'), T('MSc in Astronomy and Space Sciences', 'Astronomi ve Uzay Bilimleri, yüksek lisans'),
+     '<p>' + T('Thesis: <cite>Analysis program for period changes of eclipsing binary stars: ANGORA</cite>',
+               'Tez: <cite>Örten çift yıldızların dönem değişimleri için analiz programı: ANGORA</cite>') + '</p>')}
+{job('2008 – 2013', T('Ankara University', 'Ankara Üniversitesi'), T('BSc in Astronomy and Space Sciences', 'Astronomi ve Uzay Bilimleri, lisans'), '')}
+          </ol>
+
+          <div class="wrap row subhead">
+            <h3 class="gutter">{T('Skills', 'Yetkinlikler')}</h3>
+            <dl class="body skills">
+              <div><dt>{T('Instrumentation', 'Aletler')}</dt><dd>{T('Turbulence stations (MASS-DIMM, GDIMM), adaptive optics testbeds, FITS imaging systems, TFOSC.',
+                                                                     'Türbülans istasyonları (MASS-DIMM, GDIMM), uyarlanır optik test düzenekleri, FITS görüntüleme sistemleri, TFOSC.')}</dd></div>
+              <div><dt>{T('Facilities', 'Tesisler')}</dt><dd>{T('Dedicated 35 cm automated photometric station; PI or Co-I on RTT150 (1.5 m), T100 (1.0 m) and the AUKR 80 cm spectrograph.',
+                                                                '35 cm’lik otomatik fotometrik istasyon; RTT150 (1,5 m), T100 (1,0 m) ve AÜKR 80 cm tayfçekeri projelerinde yürütücü ya da ortak yürütücü.')}</dd></div>
+              <div><dt>{T('Computation', 'Yazılım')}</dt><dd>Python (Astropy, NumPy, SciPy, Skyfield, Photutils), C++, SQL/ADQL, Git, LaTeX, PyQt/PySide.</dd></div>
+              <div><dt>{T('Languages', 'Diller')}</dt><dd>{T('Turkish (native), English (professional working proficiency, YDS 90/100).',
+                                                             'Türkçe (ana dil), İngilizce (profesyonel çalışma düzeyi, YDS 90/100).')}</dd></div>
+            </dl>
+          </div>
+
+          <div class="wrap row subhead">
+            <h3 class="gutter">{T('Worked with', 'İş birlikleri')}</h3>
+            <ul class="body partners">
+              <li><img src="/assets/images/dag_logo.png" alt="{T('Eastern Anatolia Observatory (DAG)', 'Doğu Anadolu Gözlemevi (DAG)')}" title="{T('Eastern Anatolia Observatory (DAG)', 'Doğu Anadolu Gözlemevi (DAG)')}" loading="lazy"></li>
+              <li><img src="/assets/images/tubitak_logo.png" alt="TÜBİTAK" title="TÜBİTAK" loading="lazy"></li>
+              <li><img src="/assets/images/aselsan.png" alt="ASELSAN" title="ASELSAN" loading="lazy"></li>
+              <li><img src="/assets/images/roketsan.png" alt="ROKETSAN" title="ROKETSAN" loading="lazy"></li>
+              <li><img src="/assets/images/aukr.png" alt="{T('Ankara University Kreiken Observatory', 'Ankara Üniversitesi Kreiken Rasathanesi')}" title="{T('Ankara University Kreiken Observatory', 'Ankara Üniversitesi Kreiken Rasathanesi')}" loading="lazy"></li>
+              <li><img src="/assets/images/astromed-logo.svg" alt="ASTROMED" title="ASTROMED" loading="lazy"></li>
+            </ul>
+          </div>'''
+
+    tools = f'''          <div class="wrap row">
+            <div class="body">
+              <p class="section-note">{T('Interactive tools that run live on my home server. Each opens on its own page.',
+                                         'Ev sunucumda canlı çalışan etkileşimli araçlar. Her biri kendi sayfasında açılır.')}</p>
+{tool_list(pg)}
+            </div>
+          </div>'''
+
+    contact = f'''          <div class="wrap row">
+            <div class="body contact">
+              <div class="contact-details">
+                <dl>
+                  <div><dt>{T('Email', 'E-posta')}</dt><dd><a href="mailto:cihantugrul.tezcan@bogazici.edu.tr">cihantugrul.tezcan@bogazici.edu.tr</a></dd></div>
+                  <div><dt>{T('Phone', 'Telefon')}</dt><dd><a href="tel:+905438612852">+90 543 861 28 52</a></dd></div>
+                  <div><dt>{T('Address', 'Adres')}</dt><dd><address>{T('Kandilli Observatory, Boğaziçi University<br>Çengelköy, Üsküdar, Istanbul, Türkiye',
+                                                                        'Boğaziçi Üniversitesi Kandilli Rasathanesi<br>Çengelköy, Üsküdar, İstanbul')}</address></dd></div>
+                </dl>
+                <iframe class="map" src="https://www.google.com/maps?q=Kandilli+Observatory,+%C3%9Csk%C3%BCdar,+Istanbul&amp;output=embed&amp;hl={lang}" title="{T('Map of Kandilli Observatory', 'Kandilli Rasathanesi haritası')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
+
+              <form class="form contact-form" action="mailto:cihantugrul.tezcan@bogazici.edu.tr" method="post" enctype="text/plain" data-form>
+                <p class="form-note">{T('Sending opens your email app with the message ready to go.', 'Gönderdiğinizde e-posta uygulamanız mesaj hazır olarak açılır.')}</p>
+                <label class="field"><span>{T('Name', 'Ad soyad')}</span>
+                  <input type="text" name="fullname" class="form-input" required autocomplete="name" data-form-input></label>
+                <label class="field"><span>{T('Email', 'E-posta')}</span>
+                  <input type="email" name="email" class="form-input" required autocomplete="email" data-form-input></label>
+                <label class="field"><span>{T('Message', 'Mesaj')}</span>
+                  <textarea name="message" class="form-input" rows="6" required data-form-input></textarea></label>
+                <button class="form-btn" type="submit" disabled data-form-btn>{T('Write email', 'E-postayı hazırla')}</button>
+              </form>
+            </div>
+          </div>'''
+
+    ntools = len(TOOLS)
+    page = pg.head(T('Cihan Tuğrul Tezcan, PhD — Observational Astronomer', 'Dr. Cihan Tuğrul Tezcan — Gözlemsel Astronom'),
+                   T('Observational astronomer at Kandilli Observatory, Boğaziçi University. Exoplanet transit timing, atmospheric turbulence, adaptive optics and observatory instrumentation.',
+                     'Boğaziçi Üniversitesi Kandilli Rasathanesi’nde gözlemsel astronom. Ötegezegen geçiş zamanlaması, atmosferik türbülans, uyarlanır optik ve gözlemevi aletleri.'))
+    page += pg.topbar()
+    page += f'''
   <main id="main">
 
     <section class="hero" id="top">
@@ -271,288 +488,82 @@ def build(lang):
             <li><a href="https://www.linkedin.com/in/cihan-tu%C4%9Frul-tezcan" target="_blank" rel="noopener">LinkedIn</a></li>
           </ul>
         </div>
-        <img class="portrait" src="{A}assets/images/ctt_photo.jpg" alt="{T('Portrait of Cihan Tuğrul Tezcan', 'Cihan Tuğrul Tezcan’ın portresi')}" width="220" height="220">
+        <img class="portrait" src="/assets/images/ctt_photo.jpg" alt="{T('Portrait of Cihan Tuğrul Tezcan', 'Cihan Tuğrul Tezcan’ın portresi')}" width="220" height="220">
       </div>
       {LIGHTCURVE}
     </section>
-
-
-    <section class="section" id="research" aria-labelledby="research-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="research-h">{T('Research', 'Araştırma')}</h2>
-        <div class="body">
-          <div class="prose">
-{T("""            <p>I lecture at Boğaziçi University and lead the technical and scientific modernisation of Kandilli Observatory,
-              Türkiye’s historic observatory: rebuilding its photometric instruments and laboratory testbeds, and running a
-              dedicated 35 cm automated photometric monitoring station. I am also Vice President of the Turkish Astronomical
-              Society (TAD).</p>
-            <p>Over nine years I have worked on atmospheric turbulence profiling, adaptive optics and 1–4 m class telescopes
-              (DAG 4 m, RTT150, T100). At the Eastern Anatolia Observatory (DAG) I designed and operated the turbulence profiling
-              station and took part in the 4 m telescope from factory acceptance to first light. My research centres on precise
-              time-domain photometry of exoplanets, eclipsing binaries and small Solar System bodies, supported by Python data
-              pipelines and statistics.</p>""",
-"""            <p>Boğaziçi Üniversitesi’nde ders veriyor ve Türkiye’nin tarihi gözlemevi Kandilli Rasathanesi’nin teknik ve bilimsel
-              modernizasyonunu yürütüyorum: fotometrik aletlerini ve laboratuvar test düzeneklerini yeniden kuruyor, 35 cm’lik
-              otomatik bir fotometrik izleme istasyonunu işletiyorum. Aynı zamanda Türk Astronomi Derneği’nin (TAD) başkan
-              yardımcısıyım.</p>
-            <p>Dokuz yılı aşkın süredir atmosferik türbülans profillemesi, uyarlanır optik ve 1–4 m sınıfı teleskoplar
-              (DAG 4 m, RTT150, T100) üzerinde çalışıyorum. Doğu Anadolu Gözlemevi’nde (DAG) türbülans profil istasyonunu tasarlayıp
-              işlettim ve 4 m teleskobun fabrika kabulünden ilk ışığına kadar her aşamasında yer aldım. Araştırmalarım ötegezegenlerin,
-              örten çift yıldızların ve küçük Güneş Sistemi cisimlerinin duyarlı zaman-alanı fotometrisine odaklanıyor; bunu Python
-              veri hatları ve istatistikle destekliyorum.</p>""")}
-          </div>
-
-          <dl class="areas">
-            <div>
-              <dt>{T('Exoplanets and time-domain astrophysics', 'Ötegezegenler ve zaman-alanı astrofiziği')}</dt>
-              <dd>{T('Precise transit and eclipse times that reveal orbital decay and timing variations in hot Jupiters and eclipsing binaries.',
-                     'Sıcak Jüpiterlerde ve örten çiftlerde yörünge küçülmesini ve zamanlama değişimlerini ortaya çıkaran duyarlı geçiş ve tutulma zamanları.')}</dd>
-            </div>
-            <div>
-              <dt>{T('Atmospheric turbulence and adaptive optics', 'Atmosferik türbülans ve uyarlanır optik')}</dt>
-              <dd>{T('MASS-DIMM and GDIMM profiling to characterise observatory sites and guide adaptive optics design for large telescopes.',
-                     'Gözlemevi yerlerini nitelendirmek ve büyük teleskopların uyarlanır optik tasarımına yön vermek için MASS-DIMM ve GDIMM profillemesi.')}</dd>
-            </div>
-            <div>
-              <dt>{T('Observatory instrumentation', 'Gözlemevi aletleri')}</dt>
-              <dd>{T('Designing, building and commissioning telescope instruments, now focused on the modernisation of Kandilli Observatory.',
-                     'Teleskop aletlerinin tasarımı, yapımı ve devreye alınması; bugün Kandilli Rasathanesi’nin modernizasyonuna odaklı.')}</dd>
-            </div>
-            <div>
-              <dt>{T('Astronomical data science', 'Astronomik veri bilimi')}</dt>
-              <dd>{T('Python pipelines that turn raw images and sensor data into calibrated, publication-ready measurements.',
-                     'Ham görüntüleri ve sensör verilerini kalibre edilmiş, yayına hazır ölçümlere dönüştüren Python veri hatları.')}</dd>
-            </div>
-            <div>
-              <dt>{T('Space surveillance and tracking', 'Uzay gözetimi ve izleme')}</dt>
-              <dd>{T('Optical techniques to detect, track and identify artificial objects in Earth orbit.',
-                     'Dünya yörüngesindeki yapay cisimleri saptamak, izlemek ve tanımlamak için optik yöntemler.')}</dd>
-            </div>
-            <div>
-              <dt>{T('Teaching and community', 'Eğitim ve topluluk')}</dt>
-              <dd>{T('Teaching astronomy at Boğaziçi University and helping coordinate the national research community through TAD.',
-                     'Boğaziçi Üniversitesi’nde astronomi dersleri ve TAD aracılığıyla ulusal araştırma topluluğunun eşgüdümüne katkı.')}</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="section" id="publications" aria-labelledby="pubs-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="pubs-h">{T('Publications', 'Yayınlar')}</h2>
-        <div class="body">
-          <p class="section-note">{T('Selected papers, newest first. The complete list is on', 'Seçilmiş yayınlar, en yeniden eskiye. Tam liste')}
-            <a href="https://orcid.org/0000-0003-2253-9499" target="_blank" rel="noopener">ORCID</a>{T('.', '’de.')}</p>
-          <div class="filters" role="group" aria-label="{T('Filter publications by topic', 'Yayınları konuya göre süz')}">
-            <button type="button" class="chip" data-filter-btn data-value="all" aria-pressed="true">{T('All', 'Tümü')}</button>
-{filter_btns}
-          </div>
-          <p class="pub-count" data-pub-count aria-live="polite">{len(pubs)} {T('papers', 'yayın')}</p>
-        </div>
-      </div>
-      <div class="wrap pubs">
-{chr(10).join(pub_html)}
-      </div>
-    </section>
-
-
-    <section class="section" id="experience" aria-labelledby="exp-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="exp-h">{T('Experience', 'Deneyim')}</h2>
-        <div class="body">
-          <p class="section-note"><a href="{CV}" target="_blank">{T('Full CV (PDF, November 2026)', 'Ayrıntılı özgeçmiş (PDF, Kasım 2026, İngilizce)')}</a></p>
-        </div>
-      </div>
-
-      <ol class="wrap timeline">
-        <li class="row">
-          <p class="gutter when">2024 – {T('now', 'günümüz')}</p>
-          <div class="body">
-            <h3>{T('Boğaziçi University, Kandilli Observatory', 'Boğaziçi Üniversitesi, Kandilli Rasathanesi')}</h3>
-            <p class="what">{T('Senior researcher and lecturer', 'Kıdemli araştırmacı ve öğretim görevlisi')}</p>
-            <p>{T('''Directing the technical and scientific refurbishment of Türkiye’s historic observatory and rebuilding its photometric
-              instruments and laboratory testbeds. Managing a dedicated 35 cm automated photometric monitoring facility and
-              supervising graduate observing workflows.''',
-              '''Türkiye’nin tarihi gözlemevinin teknik ve bilimsel yenilenmesini yönetiyor, fotometrik aletlerini ve laboratuvar
-              test düzeneklerini yeniden kuruyorum. 35 cm’lik otomatik fotometrik izleme tesisini işletiyor ve lisansüstü
-              gözlem çalışmalarını yönlendiriyorum.''')}</p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2024 – {T('now', 'günümüz')}</p>
-          <div class="body">
-            <h3>{T('Turkish Astronomical Society (TAD)', 'Türk Astronomi Derneği (TAD)')}</h3>
-            <p class="what">{T('Vice President', 'Başkan yardımcısı')}</p>
-            <p>{T('''Coordinating national research infrastructure, community telescope allocations, early-career initiatives and
-              international observing network partnerships.''',
-              '''Ulusal araştırma altyapısı, topluluk teleskop zamanı dağıtımı, genç araştırmacı girişimleri ve uluslararası
-              gözlem ağı ortaklıklarının eşgüdümünü yürütüyorum.''')}</p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2017 – 2024</p>
-          <div class="body">
-            <h3>{T('Eastern Anatolia Observatory (DAG) and Atatürk University', 'Doğu Anadolu Gözlemevi (DAG) ve Atatürk Üniversitesi')}</h3>
-            <p class="what">{T('Research astronomer', 'Araştırmacı astronom')}</p>
-            <ul class="points">
-              <li>{T('Designed, built and operated the GDIMM / MASS-DIMM turbulence station for the DAG 4 m telescope and wrote its Python seeing-reduction pipelines.',
-                     'DAG 4 m teleskobu için GDIMM / MASS-DIMM türbülans istasyonunu tasarladım, kurdum ve işlettim; görüş indirgeme yazılımlarını Python ile yazdım.')}</li>
-              <li>{T('Designed and calibrated a laboratory turbulence generator for adaptive optics testbeds.',
-                     'Uyarlanır optik test düzenekleri için bir laboratuvar türbülans üreteci tasarlayıp kalibre ettim.')}</li>
-              <li>{T('Took part in the DAG 4 m telescope from factory acceptance testing to on-site commissioning and first light.',
-                     'DAG 4 m teleskobunun fabrika kabul testlerinden sahada devreye alınmasına ve ilk ışığına kadar her aşamasında yer aldım.')}</li>
-              <li>{T('Led multi-band transit and eclipsing binary timing observations on 0.5 m, 1 m and 1.5 m telescopes, and maintained the ATA50 telescope.',
-                     '0,5 m, 1 m ve 1,5 m teleskoplarla çok bantlı geçiş ve örten çift zamanlama gözlemlerini yönettim; ATA50 teleskobunun bakımını üstlendim.')}</li>
-            </ul>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2016 – 2017</p>
-          <div class="body">
-            <h3>ASTROMED</h3>
-            <p class="what">{T('Technical specialist', 'Teknik uzman')}</p>
-            <p>{T('Advised observatories on telescopes, mounts and equipment, and designed and installed complete systems.',
-                  'Gözlemevlerine teleskop, kundak ve ekipman konusunda danışmanlık verdim; eksiksiz sistemler tasarlayıp kurdum.')}</p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2012 – 2016</p>
-          <div class="body">
-            <h3>{T('Ankara University Kreiken Observatory', 'Ankara Üniversitesi Kreiken Rasathanesi')}</h3>
-            <p class="what">{T('Part-time researcher', 'Yarı zamanlı araştırmacı')}</p>
-            <p>{T('Observer and analyst on TÜBİTAK astronomy projects 115F033 and MFAG-113F266, and astronomy lecturer for primary school students.',
-                  '115F033 ve MFAG-113F266 numaralı TÜBİTAK astronomi projelerinde gözlemci ve analist; ilkokul öğrencilerine astronomi eğitmeni.')}</p>
-          </div>
-        </li>
-      </ol>
-
-      <div class="wrap row subhead">
-        <h3 class="gutter">{T('Education', 'Eğitim')}</h3>
-      </div>
-      <ol class="wrap timeline">
-        <li class="row">
-          <p class="gutter when">2017 – 2024</p>
-          <div class="body">
-            <h3>{T('Atatürk University', 'Atatürk Üniversitesi')}</h3>
-            <p class="what">{T('PhD in Astronomy and Astrophysics', 'Astronomi ve Astrofizik, doktora')}</p>
-            <p>{T('Thesis: <cite>Atmospheric profile of the Eastern Anatolia Observatory (DAG) with atmospheric turbulence and seeing observations</cite>',
-                  'Tez: <cite>Atmosferik türbülans ve görüş gözlemleriyle Doğu Anadolu Gözlemevi’nin (DAG) atmosferik profili</cite>')}</p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2013 – 2016</p>
-          <div class="body">
-            <h3>{T('Ankara University', 'Ankara Üniversitesi')}</h3>
-            <p class="what">{T('MSc in Astronomy and Space Sciences', 'Astronomi ve Uzay Bilimleri, yüksek lisans')}</p>
-            <p>{T('Thesis: <cite>Analysis program for period changes of eclipsing binary stars: ANGORA</cite>',
-                  'Tez: <cite>Örten çift yıldızların dönem değişimleri için analiz programı: ANGORA</cite>')}</p>
-          </div>
-        </li>
-        <li class="row">
-          <p class="gutter when">2008 – 2013</p>
-          <div class="body">
-            <h3>{T('Ankara University', 'Ankara Üniversitesi')}</h3>
-            <p class="what">{T('BSc in Astronomy and Space Sciences', 'Astronomi ve Uzay Bilimleri, lisans')}</p>
-          </div>
-        </li>
-      </ol>
-
-      <div class="wrap row subhead">
-        <h3 class="gutter">{T('Skills', 'Yetkinlikler')}</h3>
-        <dl class="body skills">
-          <div><dt>{T('Instrumentation', 'Aletler')}</dt><dd>{T('Turbulence stations (MASS-DIMM, GDIMM), adaptive optics testbeds, FITS imaging systems, TFOSC.',
-                                                                 'Türbülans istasyonları (MASS-DIMM, GDIMM), uyarlanır optik test düzenekleri, FITS görüntüleme sistemleri, TFOSC.')}</dd></div>
-          <div><dt>{T('Facilities', 'Tesisler')}</dt><dd>{T('Dedicated 35 cm automated photometric station; PI or Co-I on RTT150 (1.5 m), T100 (1.0 m) and the AUKR 80 cm spectrograph.',
-                                                            '35 cm’lik otomatik fotometrik istasyon; RTT150 (1,5 m), T100 (1,0 m) ve AÜKR 80 cm tayfçekeri projelerinde yürütücü ya da ortak yürütücü.')}</dd></div>
-          <div><dt>{T('Computation', 'Yazılım')}</dt><dd>Python (Astropy, NumPy, SciPy, Skyfield, Photutils), C++, SQL/ADQL, Git, LaTeX, PyQt/PySide.</dd></div>
-          <div><dt>{T('Languages', 'Diller')}</dt><dd>{T('Turkish (native), English (professional working proficiency, YDS 90/100).',
-                                                         'Türkçe (ana dil), İngilizce (profesyonel çalışma düzeyi, YDS 90/100).')}</dd></div>
-        </dl>
-      </div>
-
-      <div class="wrap row subhead">
-        <h3 class="gutter">{T('Worked with', 'İş birlikleri')}</h3>
-        <ul class="body partners">
-          <li><img src="{A}assets/images/dag_logo.png" alt="{T('Eastern Anatolia Observatory (DAG)', 'Doğu Anadolu Gözlemevi (DAG)')}" title="{T('Eastern Anatolia Observatory (DAG)', 'Doğu Anadolu Gözlemevi (DAG)')}" loading="lazy"></li>
-          <li><img src="{A}assets/images/tubitak_logo.png" alt="TÜBİTAK" title="TÜBİTAK" loading="lazy"></li>
-          <li><img src="{A}assets/images/aselsan.png" alt="ASELSAN" title="ASELSAN" loading="lazy"></li>
-          <li><img src="{A}assets/images/roketsan.png" alt="ROKETSAN" title="ROKETSAN" loading="lazy"></li>
-          <li><img src="{A}assets/images/aukr.png" alt="{T('Ankara University Kreiken Observatory', 'Ankara Üniversitesi Kreiken Rasathanesi')}" title="{T('Ankara University Kreiken Observatory', 'Ankara Üniversitesi Kreiken Rasathanesi')}" loading="lazy"></li>
-          <li><img src="{A}assets/images/astromed-logo.svg" alt="ASTROMED" title="ASTROMED" loading="lazy"></li>
-        </ul>
-      </div>
-    </section>
-
-
-    <section class="section" id="tools" aria-labelledby="tools-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="tools-h">{T('Tools', 'Araçlar')}</h2>
-        <div class="body tools">
-          <p class="section-note">{T('Small demos that run live on my home server. If the server is offline, they will say so.',
-                                     'Ev sunucumda canlı çalışan küçük örnekler. Sunucu kapalıysa bunu belirtirler.')}</p>
-
-          {stats}
-
-          {toplama}
-        </div>
-      </div>
-    </section>
-
-
-    <section class="section" id="contact" aria-labelledby="contact-h">
-      <div class="wrap row">
-        <h2 class="gutter" id="contact-h">{T('Contact', 'İletişim')}</h2>
-        <div class="body contact">
-          <div class="contact-details">
-            <dl>
-              <div><dt>{T('Email', 'E-posta')}</dt><dd><a href="mailto:cihantugrul.tezcan@bogazici.edu.tr">cihantugrul.tezcan@bogazici.edu.tr</a></dd></div>
-              <div><dt>{T('Phone', 'Telefon')}</dt><dd><a href="tel:+905438612852">+90 543 861 28 52</a></dd></div>
-              <div><dt>{T('Address', 'Adres')}</dt><dd><address>{T('Kandilli Observatory, Boğaziçi University<br>Çengelköy, Üsküdar, Istanbul, Türkiye',
-                                                                    'Boğaziçi Üniversitesi Kandilli Rasathanesi<br>Çengelköy, Üsküdar, İstanbul')}</address></dd></div>
-            </dl>
-            <iframe class="map" src="https://www.google.com/maps?q=Kandilli+Observatory,+%C3%9Csk%C3%BCdar,+Istanbul&amp;output=embed&amp;hl={lang}" title="{T('Map of Kandilli Observatory', 'Kandilli Rasathanesi haritası')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-          </div>
-
-          <form class="form contact-form" action="mailto:cihantugrul.tezcan@bogazici.edu.tr" method="post" enctype="text/plain" data-form>
-            <p class="form-note">{T('Sending opens your email app with the message ready to go.', 'Gönderdiğinizde e-posta uygulamanız mesaj hazır olarak açılır.')}</p>
-            <label class="field"><span>{T('Name', 'Ad soyad')}</span>
-              <input type="text" name="fullname" class="form-input" required autocomplete="name" data-form-input></label>
-            <label class="field"><span>{T('Email', 'E-posta')}</span>
-              <input type="email" name="email" class="form-input" required autocomplete="email" data-form-input></label>
-            <label class="field"><span>{T('Message', 'Mesaj')}</span>
-              <textarea name="message" class="form-input" rows="6" required data-form-input></textarea></label>
-            <button class="form-btn" type="submit" disabled data-form-btn>{T('Write email', 'E-postayı hazırla')}</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
+{fold(pg, 'research', T('Research', 'Araştırma'),
+      T('Exoplanet timing, atmospheric turbulence and observatory instrumentation', 'Ötegezegen zamanlaması, atmosferik türbülans ve gözlemevi aletleri'), research)}
+{fold(pg, 'publications', T('Publications', 'Yayınlar'),
+      T(f'{n} selected papers, {years[0]}–{years[-1]}', f'{n} seçilmiş yayın, {years[0]}–{years[-1]}'), publications)}
+{fold(pg, 'experience', T('Experience', 'Deneyim'),
+      T('Positions, education, skills and collaborations', 'Görevler, eğitim, yetkinlikler ve iş birlikleri'), experience)}
+{fold(pg, 'tools', T('Tools', 'Araçlar'),
+      T(f'{ntools} interactive tool' + ('s' if ntools != 1 else ''), f'{ntools} etkileşimli araç'), tools)}
+{fold(pg, 'contact', T('Contact', 'İletişim'),
+      T('Email, phone, address and a message form', 'E-posta, telefon, adres ve mesaj formu'), contact)}
   </main>
-
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <p>© 2026 Cihan Tuğrul Tezcan</p>
-      <a href="{A}gizlilik/">{T('Privacy', 'Gizlilik')}</a>
-    </div>
-  </footer>
-
-  <script src="{A}assets/js/script.js?v={V}"></script>
-  <script src="{A}assets/js/tools.js?v={V}"></script>
-  <script src="{A}assets/js/statistics.js?v={V}"></script>
-  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
-
-</body>
-
-</html>
 '''
-    out = os.path.join(ROOT, 'tr/index.html' if tr else 'index.html')
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, 'w').write(page)
-    print('wrote', out, len(page))
+    page += pg.footer()
+    pg.write(page)
 
 
-build('en')
-build('tr')
+# ---------------------------------------------------------------- tools index + one page per tool
+def tools_index(lang):
+    pg = Page(lang, '/tools/')
+    T = pg.T
+    page = pg.head(T('Tools — Cihan Tuğrul Tezcan', 'Araçlar — Cihan Tuğrul Tezcan'),
+                   T('Interactive tools that run live on a home server.', 'Ev sunucusunda canlı çalışan etkileşimli araçlar.'))
+    page += pg.topbar()
+    page += f'''
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="{pg.home}">{T('Home', 'Ana sayfa')}</a></p>
+      <div class="body">
+        <h1 class="page-title">{T('Tools', 'Araçlar')}</h1>
+        <p class="page-intro">{T('Interactive tools that run live on my home server. If the server is offline, a tool says so.',
+                                 'Ev sunucumda canlı çalışan etkileşimli araçlar. Sunucu kapalıysa araç bunu belirtir.')}</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body">
+{tool_list(pg, 'tool-list tool-list-big')}
+      </div>
+    </div>
+  </main>
+'''
+    page += pg.footer()
+    pg.write(page)
+
+
+def tool_page(lang, t):
+    pg = Page(lang, f"/tools/{t['slug']}/")
+    T = pg.T
+    i = 1 if pg.tr else 0
+    page = pg.head(f"{t['title'][i]} — Cihan Tuğrul Tezcan", t['summary'][i])
+    page += pg.topbar()
+    page += f'''
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="{'/tr' if pg.tr else ''}/tools/">{T('All tools', 'Tüm araçlar')}</a></p>
+      <div class="body">
+        <h1 class="page-title">{esc(t['title'][i])}</h1>
+        <p class="page-intro">{esc(t.get('intro', t['summary'])[i])}</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body tool-body">
+{bilingual(t['body'], pg.tr)}
+      </div>
+    </div>
+  </main>
+'''
+    page += pg.footer(t['scripts'], t['ionicons'])
+    pg.write(page)
+
+
+for lang in ('en', 'tr'):
+    main_page(lang)
+    tools_index(lang)
+    for t in TOOLS:
+        tool_page(lang, t)

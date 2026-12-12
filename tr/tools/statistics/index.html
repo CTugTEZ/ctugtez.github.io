@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İstatistik aracı — Cihan Tuğrul Tezcan</title>
+  <meta name="description" content="Veri üretin ya da yapıştırın; ev sunucum betimsel istatistikleri hesaplar, dağılım uyarlar ve Kolmogorov–Smirnov testi uygular.">
+  <meta name="author" content="Cihan Tuğrul Tezcan">
+  <meta name="theme-color" content="#EEF1F4">
+  <link rel="canonical" href="https://ctugtez.github.io/tr/tools/statistics/">
+  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/tools/statistics/">
+  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/tools/statistics/">
+  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/tools/statistics/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
+  <meta property="og:title" content="İstatistik aracı — Cihan Tuğrul Tezcan">
+  <meta property="og:description" content="Veri üretin ya da yapıştırın; ev sunucum betimsel istatistikleri hesaplar, dağılım uyarlar ve Kolmogorov–Smirnov testi uygular.">
+  <meta property="og:url" content="https://ctugtez.github.io/tr/tools/statistics/">
+  <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026121203">
+</head>
+
+<body>
+
+  <a class="skip" href="#main">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-name" href="/tr/">C. T. Tezcan</a>
+      <nav aria-label="Bölümler">
+        <ul class="nav">
+          <li><a href="/tr/#research">Araştırma</a></li>
+          <li><a href="/tr/#publications">Yayınlar</a></li>
+          <li><a href="/tr/#experience">Deneyim</a></li>
+          <li><a href="/tr/#tools" aria-current="page">Araçlar</a></li>
+          <li><a href="/tr/#contact">İletişim</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Dil">
+        <li><a href="/tools/statistics/?lang=en" hreflang="en" lang="en" data-lang-link title="English">EN</a></li>
+        <li><a href="/tr/tools/statistics/" hreflang="tr" lang="tr" data-lang-link aria-current="page" title="Türkçe">TR</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="/tr/tools/">Tüm araçlar</a></p>
+      <div class="body">
+        <h1 class="page-title">İstatistik aracı</h1>
+        <p class="page-intro">Rastgele bir örneklem üretin ya da kendi sayılarınızı yapıştırın. Ev sunucum betimsel istatistikleri hesaplar, dağılımları en çok olabilirlik yöntemiyle uyarlar (standart hatalar ve AIC/BIC ile) ve Kolmogorov–Smirnov testi uygular. Kaydırıcılar sonuçları anında günceller.</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body tool-body">
+<section class="stats-playground" data-stats data-stats-api="https://ctt-macair.tailba04ff.ts.net/istatistik">
+
+          <div class="stats-source" role="group" aria-label="Veri kaynağı">
+            <button type="button" class="stats-tab active" data-stats-source="generate" aria-pressed="true">Üret</button>
+            <button type="button" class="stats-tab" data-stats-source="paste" aria-pressed="false">Kendi verini yapıştır</button>
+          </div>
+
+          <div class="stats-panel" data-stats-panel="generate">
+
+            <label class="stats-field">
+              <span class="stats-label">Dağılım</span>
+              <select class="form-input" data-stats-dist>
+                <option value="normal">Normal</option>
+                <option value="uniform">Düzgün</option>
+                <option value="exponential">Üstel</option>
+                <option value="lognormal">Log-normal</option>
+                <option value="poisson">Poisson</option>
+                <option value="gamma">Gamma</option>
+              </select>
+            </label>
+
+            <div class="stats-params" data-stats-params></div>
+
+            <div class="stats-row">
+              <label class="stats-field">
+                <span class="stats-label">Örneklem büyüklüğü N (en fazla 100.000)</span>
+                <input type="number" class="form-input" min="5" max="100000" step="1" value="1000" data-stats-n>
+              </label>
+
+              <div class="stats-field">
+                <label class="stats-label" for="stats-seed">Tohum</label>
+                <div class="stats-inline">
+                  <input type="number" class="form-input" id="stats-seed" min="0" max="4294967295" step="1" data-stats-seed>
+                  <button type="button" class="form-btn stats-btn" data-stats-newseed>
+                    <ion-icon name="shuffle-outline"></ion-icon>
+                    <span>Yeni tohum</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="stats-panel" data-stats-panel="paste" hidden>
+
+            <label class="stats-field">
+              <span class="stats-label">Sayılarınız (virgül, boşluk ya da yeni satırla ayrılmış; 5&ndash;100.000 değer)</span>
+              <textarea class="form-input stats-textarea" rows="5" spellcheck="false" placeholder="2.1, 3.4, 1.9, 5.6, 4.4, 3.3 ..." data-stats-paste></textarea>
+            </label>
+
+            <button type="button" class="form-btn stats-btn" data-stats-analyze-paste>
+              <ion-icon name="analytics-outline"></ion-icon>
+              <span>Yapıştırılan veriyi analiz et</span>
+            </button>
+
+          </div>
+
+          <div class="stats-row">
+            <div class="stats-field">
+              <span class="stats-label">Histogram aralık sayısı: <output data-stats-bins-out>otomatik</output></span>
+              <div class="stats-inline">
+                <input type="range" class="stats-range" min="5" max="200" step="1" value="30" disabled aria-label="Aralık sayısı" data-stats-bins>
+                <label class="stats-check">
+                  <input type="checkbox" checked data-stats-bins-auto>
+                  <span>Otomatik (Freedman&ndash;Diaconis)</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="stats-field">
+              <span class="stats-label">Uyum ailesi</span>
+              <select class="form-input" data-stats-fit>
+                <option value="auto">Otomatik (tüm aileler, AIC’ye göre sıralı)</option>
+                <option value="normal">Normal</option>
+                <option value="uniform">Düzgün</option>
+                <option value="exponential">Üstel</option>
+                <option value="lognormal">Log-normal</option>
+                <option value="poisson">Poisson</option>
+                <option value="gamma">Gamma</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="stats-status" data-stats-status aria-live="polite"></p>
+
+          <div class="stats-plots" data-stats-results>
+            <div class="stats-plot stats-plot-wide" data-stats-plot="hist"></div>
+            <div class="stats-plot" data-stats-plot="qq"></div>
+            <div class="stats-plot" data-stats-plot="index"></div>
+          </div>
+
+          <div class="stats-tables">
+
+            <div>
+              <h4 class="h4 stats-subtitle">Betimsel istatistikler</h4>
+              <dl class="stats-kv-grid" data-stats-table></dl>
+            </div>
+
+            <div>
+              <h4 class="h4 stats-subtitle">Dağılım uyumu (en çok olabilirlik)</h4>
+              <div class="stats-table-wrap" data-stats-fits></div>
+              <ul class="stats-notes" data-stats-notes></ul>
+            </div>
+
+          </div>
+
+          <button type="button" class="form-btn stats-btn" disabled data-stats-download>
+            <ion-icon name="download-outline"></ion-icon>
+            <span>Veriyi CSV olarak indir</span>
+          </button>
+
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Cihan Tuğrul Tezcan</p>
+      <a href="/gizlilik/">Gizlilik</a>
+    </div>
+  </footer>
+
+  <script src="/assets/js/script.js?v=2026121203"></script>
+  <script src="/assets/js/statistics.js?v=2026121203"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+
+</html>
