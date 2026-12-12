@@ -344,7 +344,7 @@
     if (o.kind === 'solar') {
       s.size = sizeOf(o);
       s.objW = o.id === 'saturn' ? s.size * 2.27 : s.size;
-      s.objH = o.id === 'saturn' ? s.objW * Math.max(Math.sin(+inp.tilt.value * Math.PI / 180), 0.9 / 2.27) : s.size;
+      s.objH = o.id === 'saturn' ? s.objW * Math.max(Math.abs(Math.sin(+inp.tilt.value * Math.PI / 180)), 0.9 / 2.27) : s.size;
       if (o.id === 'moon') {
         const e = +inp.phase.value * Math.PI / 180;
         s.k = (1 - Math.cos(e)) / 2;
@@ -370,6 +370,35 @@
     const wax = e < 180;
     if (k < 0.5) return wax ? L('waxing crescent', 'büyüyen hilal') : L('waning crescent', 'küçülen hilal');
     return wax ? L('waxing gibbous', 'büyüyen şişkin ay') : L('waning gibbous', 'küçülen şişkin ay');
+  }
+
+  // Saturn's ring tilt as seen from Earth on a given date (the Saturnicentric latitude of the Earth).
+  // Planet positions from JPL's approximate Keplerian elements (Standish), good to a few arcminutes
+  // for 1800–2050; ring pole from the IAU. Positive: we see the north face of the rings.
+  function saturnRingTilt(date) {
+    const T = (date.getTime() / 86400000 + 2440587.5 - 2451545) / 36525, D = Math.PI / 180;
+    function helio(el) {                    // [a, e, I, L, perihelion, node] + rates per century
+      const v = el.map(function (x) { return x[0] + x[1] * T; });
+      const a = v[0], e = v[1], I = v[2] * D, w = (v[4] - v[5]) * D, O = v[5] * D;
+      let M = ((v[3] - v[4]) % 360) * D, E = M;
+      for (let i = 0; i < 8; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+      const cw = Math.cos(w), sw = Math.sin(w), cO = Math.cos(O), sO = Math.sin(O), cI = Math.cos(I), sI = Math.sin(I);
+      return [(cw * cO - sw * sO * cI) * x + (-sw * cO - cw * sO * cI) * y,
+              (cw * sO + sw * cO * cI) * x + (-sw * sO + cw * cO * cI) * y,
+              (sw * sI) * x + (cw * sI) * y];
+    }
+    const earth = helio([[1.00000261, 0.00000562], [0.01671123, -0.00004392], [-0.00001531, -0.01294668],
+                         [100.46457166, 35999.37244981], [102.93768193, 0.32327364], [0, 0]]);
+    const sat = helio([[9.53667594, -0.0012506], [0.05386179, -0.00050991], [2.48599187, 0.00193609],
+                       [49.95424423, 1222.49362201], [92.59887831, -0.41897216], [113.66242448, -0.28867794]]);
+    const eps = 23.43928 * D;
+    let gx = earth[0] - sat[0], gy = earth[1] - sat[1], gz = earth[2] - sat[2];      // Saturn -> Earth, ecliptic
+    const ey = gy * Math.cos(eps) - gz * Math.sin(eps), ez = gy * Math.sin(eps) + gz * Math.cos(eps);
+    gy = ey; gz = ez;                                                                 // now equatorial
+    const a0 = (40.589 - 0.036 * T) * D, d0 = (83.537 - 0.004 * T) * D;
+    const n = [Math.cos(d0) * Math.cos(a0), Math.cos(d0) * Math.sin(a0), Math.sin(d0)];
+    return Math.asin((n[0] * gx + n[1] * gy + n[2] * gz) / Math.hypot(gx, gy, gz)) / D;
   }
 
   /* ------------------------------------------------------------ drawing helpers */
@@ -558,11 +587,13 @@
         point(c, m[1] * R, m[2] * R, Math.max(0.7 * dpr, st.size * m[0] / 142984 / 2 * s), '242,237,226', 1);
       });
     } else if (id === 'saturn') {
-      const Ry = R * 0.902, B = Math.max(+inp.tilt.value, 0.3) * Math.PI / 180, sb = Math.sin(B);
+      // B > 0: we see the north face and the near side of the rings passes south of (below) the globe
+      const tb = +inp.tilt.value, Ry = R * 0.902, sb = Math.sin(Math.max(Math.abs(tb), 0.3) * Math.PI / 180);
+      const nearBelow = tb >= 0;
       const ring = function (front) {
         c.save();
         c.beginPath();
-        if (front) c.rect(-3 * R, 0, 6 * R, 3 * R); else c.rect(-3 * R, -3 * R, 6 * R, 3 * R);
+        if (front === nearBelow) c.rect(-3 * R, 0, 6 * R, 3 * R); else c.rect(-3 * R, -3 * R, 6 * R, 3 * R);
         c.clip();
         [[2.03, 2.27, 'rgba(206,190,155,.85)'], [1.53, 1.95, 'rgba(236,222,188,.95)'], [1.24, 1.53, 'rgba(170,158,135,.35)']].forEach(function (rg) {
           c.beginPath();
@@ -584,7 +615,7 @@
         ring(true);
       }
       // Titan, about 20 Saturn radii out
-      point(c, -20.3 * 0.8 * R, 2.5 * R * sb, Math.max(0.7 * dpr, st.size * 5150 / 120536 / 2 * s), '243,226,194', 1);
+      point(c, -20.3 * 0.8 * R, (nearBelow ? 2.5 : -2.5) * R * sb, Math.max(0.7 * dpr, st.size * 5150 / 120536 / 2 * s), '243,226,194', 1);
     } else if (id === 'uranus') {
       disk(c, R, R * 0.977, [[0, '#D8F4F2'], [1, '#86C5C9']], 0.3);
     } else if (id === 'neptune') {
@@ -940,7 +971,10 @@
     // control read-outs
     if (o.kind === 'solar') out.size.textContent = ang(st.size);
     out.phase.textContent = Math.round(st.k * 100 || 0) + '%, ' + moonPhaseName(+inp.phase.value);
-    out.tilt.textContent = nf(+inp.tilt.value, 1) + '°';
+    const tb = +inp.tilt.value;
+    out.tilt.textContent = nf(Math.abs(tb), 1) + '°' + (Math.abs(tb) < 0.05 ? L(', edge-on', ', kenardan') :
+      tb > 0 ? L(', north face', ', kuzey yüzü') : L(', south face', ', güney yüzü')) +
+      (Math.abs(tb - TILT_TODAY) < 0.05 ? L(' (today)', ' (bugün)') : '');
     out.rot.textContent = inp.rot.value + '°';
     out.seeing.textContent = nf(st.seeing, 1) + '″';
 
@@ -1047,6 +1081,9 @@
   }
 
   restore();
+  // Saturn's rings always start at today's tilt (not a saved value), so the view stays current
+  const TILT_TODAY = Math.round(saturnRingTilt(new Date()) * 10) / 10;
+  inp.tilt.value = TILT_TODAY;
   update();
   let rz = 0;
   window.addEventListener('resize', function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(update); });
