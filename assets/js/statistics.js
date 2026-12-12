@@ -279,25 +279,25 @@
   /* ------------------------------------------------------------ rendering */
 
   const COLORS = {
-    bar: 'hsla(45, 54%, 58%, 0.55)',
-    barLine: 'hsl(45, 54%, 58%)',
-    fit: 'hsl(45, 100%, 72%)',
-    point: 'hsl(45, 100%, 72%)',
-    ref: 'hsl(0, 0%, 60%)',
-    text: 'hsl(0, 0%, 84%)',
-    grid: 'hsl(0, 0%, 22%)'
+    bar: 'rgba(23, 33, 58, 0.18)',
+    barLine: '#17213A',
+    fit: '#B3261E',
+    point: '#B3261E',
+    ref: '#566174',
+    text: '#3A4558',
+    grid: '#D5DBE1'
   };
 
   function layout(title, xTitle, yTitle) {
     const axis = (t) => ({
-      title: { text: t, font: { size: 11 } }, gridcolor: COLORS.grid, zerolinecolor: 'hsl(0, 0%, 30%)',
+      title: { text: t, font: { size: 11 } }, gridcolor: COLORS.grid, zerolinecolor: '#AEB7C2',
       linecolor: COLORS.grid, color: COLORS.text, automargin: true
     });
     return {
-      title: { text: title, font: { size: 13, color: 'hsl(0, 0%, 98%)' }, x: 0.02 },
+      title: { text: title, font: { size: 14, color: '#17213A' }, x: 0.02 },
       paper_bgcolor: 'rgba(0,0,0,0)',
       plot_bgcolor: 'rgba(0,0,0,0)',
-      font: { family: 'Poppins, sans-serif', color: COLORS.text, size: 11 },
+      font: { family: '"IBM Plex Sans Condensed", sans-serif', color: COLORS.text, size: 11 },
       margin: { l: 55, r: 15, t: 40, b: 10 },
       xaxis: axis(xTitle),
       yaxis: axis(yTitle),
@@ -530,10 +530,13 @@
   el.seed.value = randomSeed();
   buildParams();
 
-  // Start when the Tools tab is opened (or right away if it is already visible).
-  document.querySelectorAll('[data-nav-link]').forEach((link) => {
-    if (link.textContent.trim().toLowerCase() === 'tools') link.addEventListener('click', start);
-  });
-  const article = root.closest('[data-page]');
-  if (article && article.classList.contains('active')) start();
+  // Start when the Tools section comes near the viewport (single-page layout).
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+    }, { rootMargin: '400px 0px' });
+    io.observe(root);
+  } else {
+    start();
+  }
 })();

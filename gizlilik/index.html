@@ -9,52 +9,27 @@
   <link rel="shortcut icon" href="../assets/images/icon-observational.svg" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --smoky-black: hsl(0, 0%, 7%);
-      --eerie-black-2: hsl(240, 2%, 12%);
-      --jet: hsl(0, 0%, 22%);
-      --white-2: hsl(0, 0%, 98%);
-      --light-gray: hsl(0, 0%, 84%);
-      --light-gray-70: hsla(0, 0%, 84%, 0.7);
-      --orange-yellow-crayola: hsl(45, 100%, 72%);
-    }
+    :root { --plate:#EEF1F4; --ink:#17213A; --graphite:#566174; --rule:#CCD3DB; --halpha:#B3261E; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--smoky-black);
-      color: var(--light-gray);
-      font-family: 'Poppins', sans-serif;
-      font-weight: 300;
-      line-height: 1.7;
-      font-size: 15px;
-    }
-    main {
-      max-width: 760px;
-      margin: 40px auto;
-      padding: 32px;
-      background: var(--eerie-black-2);
-      border: 1px solid var(--jet);
-      border-radius: 20px;
-    }
-    h1, h2 { color: var(--white-2); font-weight: 500; line-height: 1.3; }
-    h1 { font-size: 26px; margin: 0 0 4px; }
-    h1::after {
-      content: ""; display: block; width: 40px; height: 4px; margin-top: 12px;
-      background: var(--orange-yellow-crayola); border-radius: 3px;
-    }
-    h2 { font-size: 18px; margin: 28px 0 6px; }
-    p, li { color: var(--light-gray-70); }
-    a { color: var(--orange-yellow-crayola); }
-    .meta { font-size: 13px; color: var(--light-gray-70); margin: 16px 0 0; }
-    hr { border: 0; border-top: 1px solid var(--jet); margin: 36px 0; }
-    @media (max-width: 600px) { main { margin: 0; border-radius: 0; padding: 22px; } }
+    body { margin: 0; background: var(--plate); color: var(--ink); font: 400 1.0625rem/1.65 "Source Serif 4", Georgia, serif; }
+    main { max-width: 44rem; margin: 0 auto; padding: 3.5rem 1.5rem 4rem; }
+    h1, h2, .meta, .back { font-family: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; }
+    h1 { font-size: 2.25rem; font-weight: 600; line-height: 1.1; margin: 0; }
+    h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; margin: 2rem 0 .4rem; }
+    p, ul { margin: 0 0 .8rem; }
+    a { color: var(--halpha); text-underline-offset: .18em; }
+    a:focus-visible { outline: 2px solid var(--halpha); outline-offset: 3px; }
+    .meta { font-size: .9375rem; color: var(--graphite); margin-top: .6rem; }
+    .back { display: inline-block; margin-bottom: 2rem; font-size: .9375rem; }
+    hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
   </style>
 </head>
 
 <body>
   <main>
+    <a class="back" href="../">Cihan Tuğrul Tezcan</a>
 
     <section lang="en">
       <h1>Privacy Policy</h1>
