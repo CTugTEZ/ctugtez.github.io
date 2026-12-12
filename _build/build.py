@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121206'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121207'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -89,6 +89,71 @@ LIGHTCURVE = f'''<figure class="lightcurve" aria-hidden="true">
       </figure>'''
 
 esc = html.escape
+
+
+# ---------------------------------------------------------------- starfield behind the turbulence cloud
+def starfield(seed=3, n=260, w=1000, h=700):
+    """Dark stars on the light 'plate' (like a negative): faint dots, haloed bright stars,
+    4-spike and one 6-spike (JWST-like) diffraction patterns, two small galaxies.
+    Some stars twinkle (scintillation) via CSS."""
+    rnd = random.Random(seed)
+    out = []
+
+    def spike(x, y, length, width, angle):
+        a = math.radians(angle)
+        dx, dy = math.cos(a), math.sin(a)
+        px, py = -dy * width, dx * width
+        return (f'<path d="M{x - dx * length:.1f} {y - dy * length:.1f} L{x + px:.2f} {y + py:.2f} '
+                f'L{x + dx * length:.1f} {y + dy * length:.1f} L{x - px:.2f} {y - py:.2f}Z"/>')
+
+    def twinkle():
+        return f' class="tw" style="--d:{rnd.uniform(2.6, 6.5):.1f}s;--dl:-{rnd.uniform(0, 6):.1f}s"'
+
+    for _ in range(n):
+        x, y = rnd.uniform(0, w), rnd.uniform(0, h)
+        u = rnd.random()
+        if u < 0.70:                                   # faint
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(.55, .95):.2f}" fill-opacity="{rnd.uniform(.25, .5):.2f}"/>')
+        elif u < 0.93:                                 # medium
+            tw = twinkle() if rnd.random() < 0.25 else ''
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(1.0, 1.6):.2f}" fill-opacity="{rnd.uniform(.5, .75):.2f}"{tw}/>')
+        else:                                          # bright, with halo
+            r = rnd.uniform(1.7, 2.3)
+            tw = twinkle() if rnd.random() < 0.4 else ''
+            out.append(f'<g{tw}><circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 4.5:.1f}" fill="url(#halo)"/>'
+                       f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill-opacity=".85"/></g>')
+
+    # a few bright stars with 4 diffraction spikes (spider vanes of a reflector)
+    # (kept in the right part of the layer, where the mask leaves them visible)
+    for _ in range(4):
+        x, y = rnd.uniform(w * 0.5, w - 40), rnd.uniform(60, h - 60)
+        L, rot = rnd.uniform(14, 24), rnd.uniform(-8, 8)
+        sp = ''.join(spike(x, y, L, .7, rot + k) for k in (0, 90))
+        out.append(f'<g{twinkle()}><circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="url(#halo)"/>'
+                   f'<g fill-opacity=".55">{sp}</g><circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill-opacity=".9"/></g>')
+
+    # one JWST-like star: six long spikes and a short horizontal pair
+    x, y = w * 0.72, h * 0.22
+    sp = ''.join(spike(x, y, 30, .9, a) for a in (30, 90, 150)) + spike(x, y, 13, .5, 0)
+    out.append(f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="16" fill="url(#halo)"/>'
+               f'<g fill-opacity=".5">{sp}</g><circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill-opacity=".95"/></g>')
+
+    # two small, fuzzy galaxies
+    for gx, gy, rot in ((w * 0.86, h * 0.68, -28), (w * 0.58, h * 0.80, 40)):
+        out.append(f'<g transform="rotate({rot} {gx:.0f} {gy:.0f})" filter="url(#fuzz)">'
+                   f'<ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="9" ry="3.2" fill-opacity=".28"/>'
+                   f'<ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="2.6" ry="1.4" fill-opacity=".55"/></g>')
+
+    return f'''<svg class="stars" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <defs>
+            <radialGradient id="halo"><stop offset="0" stop-color="#17213A" stop-opacity=".28"/><stop offset="1" stop-color="#17213A" stop-opacity="0"/></radialGradient>
+            <filter id="fuzz" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.1"/></filter>
+          </defs>
+          <g fill="#17213A">{''.join(out)}</g>
+        </svg>'''
+
+
+STARS = starfield()
 
 
 # ---------------------------------------------------------------- shared page parts
@@ -498,7 +563,10 @@ def main_page(lang):
 
     <section class="hero" id="top">
       <div class="hero-stage">
-      <div class="turbulence" aria-hidden="true"><div class="turbulence-flow"></div></div>
+      <div class="turbulence" aria-hidden="true">
+        {STARS}
+        <div class="turbulence-flow"></div>
+      </div>
       <div class="wrap hero-grid">
         <div class="hero-text">
           <h1 class="name">Cihan Tuğrul Tezcan</h1>

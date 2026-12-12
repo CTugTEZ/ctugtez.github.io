@@ -148,6 +148,19 @@
   },
   {
     "year": "2020",
+    "title": "DAG-TGI: Türbülans Jeneratörü Kalibrasyonu",
+    "href": "https://dergipark.org.tr/en/pub/tjaa/article/829503",
+    "venue": "Turkish Journal of Astronomy and Astrophysics",
+    "venue_tr": "Turkish Journal of Astronomy and Astrophysics",
+    "topics": [
+      "turbulence & ao",
+      "instrumentation & software"
+    ],
+    "summary": "Calibrates and characterises the laboratory turbulence generator that mixes controlled hot and cold air flows to emulate seeing for DAG’s adaptive optics.",
+    "summary_tr": "DAG’ın uyarlanır optik çalışmaları için, denetimli sıcak ve soğuk hava akışlarını karıştırarak türbülans üreten laboratuvar jeneratörünü kalibre edip nitelendiriyor."
+  },
+  {
+    "year": "2020",
     "title": "Sky Coverage for Active Optics of DAG with GAIA DR2",
     "href": "https://dergipark.org.tr/en/pub/tjaa/issue/53875/829280",
     "venue": "Turkish Journal of Astronomy and Astrophysics",
