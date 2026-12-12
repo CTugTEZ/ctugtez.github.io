@@ -153,10 +153,8 @@ a:hover { text-decoration-thickness: 2px; }
 @keyframes flow { to { transform: translateX(-520px); } }
 .hero-grid { position: relative; z-index: 1; }
 
-/* stars behind the cloud; some twinkle (scintillation) */
+/* stars behind the cloud; script.js moves and dims them as the cloud passes (seeing) */
 .stars { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stars .tw { animation: twinkle var(--d, 4s) ease-in-out var(--dl, 0s) infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 45% { opacity: .35; transform: scale(.8); } 60% { opacity: .8; } }
 
 .portrait {
   width: clamp(150px, 20vw, 240px); aspect-ratio: 1; object-fit: cover;
@@ -446,7 +444,7 @@ ion-icon { font-size: 1.1em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .lc-model { animation: none; clip-path: none; }
-  .turbulence-flow, .stars .tw { animation: none; }
+  .turbulence-flow { animation: none; }
   .fold[open] .fold-body { animation: none; }
   .fold-icon::before, .fold-icon::after { transition: none; }
 }

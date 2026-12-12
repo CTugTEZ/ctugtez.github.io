@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121207'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121208'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -95,7 +95,7 @@ esc = html.escape
 def starfield(seed=3, n=260, w=1000, h=700):
     """Dark stars on the light 'plate' (like a negative): faint dots, haloed bright stars,
     4-spike and one 6-spike (JWST-like) diffraction patterns, two small galaxies.
-    Some stars twinkle (scintillation) via CSS."""
+    script.js makes them move and flicker as the cloud drifts over them (seeing)."""
     rnd = random.Random(seed)
     out = []
 
@@ -106,8 +106,10 @@ def starfield(seed=3, n=260, w=1000, h=700):
         return (f'<path d="M{x - dx * length:.1f} {y - dy * length:.1f} L{x + px:.2f} {y + py:.2f} '
                 f'L{x + dx * length:.1f} {y + dy * length:.1f} L{x - px:.2f} {y - py:.2f}Z"/>')
 
-    def twinkle():
-        return f' class="tw" style="--d:{rnd.uniform(2.6, 6.5):.1f}s;--dl:-{rnd.uniform(0, 6):.1f}s"'
+    def skip(p=None):
+        # use up the random numbers the old CSS twinkle used, so every star keeps its place
+        if p is None or rnd.random() < p:
+            rnd.random(), rnd.random()
 
     for _ in range(n):
         x, y = rnd.uniform(0, w), rnd.uniform(0, h)
@@ -115,12 +117,12 @@ def starfield(seed=3, n=260, w=1000, h=700):
         if u < 0.70:                                   # faint
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(.55, .95):.2f}" fill-opacity="{rnd.uniform(.25, .5):.2f}"/>')
         elif u < 0.93:                                 # medium
-            tw = twinkle() if rnd.random() < 0.25 else ''
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(1.0, 1.6):.2f}" fill-opacity="{rnd.uniform(.5, .75):.2f}"{tw}/>')
+            skip(.25)
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(1.0, 1.6):.2f}" fill-opacity="{rnd.uniform(.5, .75):.2f}"/>')
         else:                                          # bright, with halo
             r = rnd.uniform(1.7, 2.3)
-            tw = twinkle() if rnd.random() < 0.4 else ''
-            out.append(f'<g{tw}><circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 4.5:.1f}" fill="url(#halo)"/>'
+            skip(.4)
+            out.append(f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 4.5:.1f}" fill="url(#halo)"/>'
                        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill-opacity=".85"/></g>')
 
     # a few bright stars with 4 diffraction spikes (spider vanes of a reflector)
@@ -129,7 +131,8 @@ def starfield(seed=3, n=260, w=1000, h=700):
         x, y = rnd.uniform(w * 0.5, w - 40), rnd.uniform(60, h - 60)
         L, rot = rnd.uniform(14, 24), rnd.uniform(-8, 8)
         sp = ''.join(spike(x, y, L, .7, rot + k) for k in (0, 90))
-        out.append(f'<g{twinkle()}><circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="url(#halo)"/>'
+        skip()
+        out.append(f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="url(#halo)"/>'
                    f'<g fill-opacity=".55">{sp}</g><circle cx="{x:.1f}" cy="{y:.1f}" r="2.6" fill-opacity=".9"/></g>')
 
     # one JWST-like star: six long spikes and a short horizontal pair
