@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seeing simulator — Cihan Tuğrul Tezcan</title>
+  <script>
+    (function () {
+      if (/[?&]lang=en\b/.test(location.search)) return;
+      var pick = null;
+      try { pick = localStorage.getItem('lang'); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      if (pick === 'tr' || (!pick && /^tr\b/i.test(nav))) location.replace('/tr' + location.pathname + location.hash);
+    })();
+  </script>
+  <meta name="description" content="Build a turbulent atmosphere from a seeing or r₀ value, watch it drift across your telescope and see the star or planet your camera records.">
+  <meta name="author" content="Cihan Tuğrul Tezcan">
+  <meta name="theme-color" content="#EEF1F4">
+  <link rel="canonical" href="https://ctugtez.github.io/tools/seeing/">
+  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/tools/seeing/">
+  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/tools/seeing/">
+  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/tools/seeing/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
+  <meta property="og:title" content="Seeing simulator — Cihan Tuğrul Tezcan">
+  <meta property="og:description" content="Build a turbulent atmosphere from a seeing or r₀ value, watch it drift across your telescope and see the star or planet your camera records.">
+  <meta property="og:url" content="https://ctugtez.github.io/tools/seeing/">
+  <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026121213">
+</head>
+
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-name" href="/">C. T. Tezcan</a>
+      <nav aria-label="Sections">
+        <ul class="nav">
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#publications">Publications</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#tools" aria-current="page">Tools</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language">
+        <li><a href="/tools/seeing/" hreflang="en" lang="en" data-lang-link aria-current="page" title="English">EN</a></li>
+        <li><a href="/tr/tools/seeing/" hreflang="tr" lang="tr" data-lang-link title="Türkçe">TR</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="/tools/">All tools</a></p>
+      <div class="body">
+        <h1 class="page-title">Seeing simulator</h1>
+        <p class="page-intro">Enter the seeing, or the Fried parameter r₀, and the shape of the turbulence profile. The simulator turns them into a C²ₙ profile and three layers of phase screens that drift with the wind across your telescope’s aperture. Every instant is a Fourier-optics image; the exposure adds them up, so you can watch speckles freeze, dance and average into the seeing disk, and read the FWHM and the Strehl ratio of what you would record.</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body tool-body">
+<section class="fov see" data-see>
+  <div class="fov-controls">
+
+    <fieldset class="fov-group">
+      <legend>Atmosphere</legend>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Seeing (″)</span>
+          <input type="number" class="form-input" min="0.2" max="6" step="0.05" value="1.5" data-see-in="seeing">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">r₀ (cm)</span>
+          <input type="number" class="form-input" min="1.5" max="60" step="0.1" value="6.7" data-see-in="r0">
+        </label>
+      </div>
+      <p class="fov-info">Both at 500 nm, at the zenith; change either one.</p>
+      <label class="stats-field">
+        <span class="stats-label">Target altitude <output data-see-out="alt"></output></span>
+        <input type="range" class="stats-range" min="15" max="90" step="1" value="60" data-see-in="alt">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">Filter (wavelength)</span>
+        <select class="form-input" data-see-in="lam">
+          <option value="445">B (445 nm)</option>
+          <option value="551" selected>V (551 nm)</option>
+          <option value="658">R (658 nm)</option>
+          <option value="656.3">Hα (656 nm)</option>
+          <option value="806">I (806 nm)</option>
+          <option value="1250">J (1.25 µm)</option>
+          <option value="1650">H (1.65 µm)</option>
+          <option value="2200">K (2.2 µm)</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Turbulence profile</legend>
+      <label class="stats-field">
+        <span class="stats-label">Share of the ground layer <output data-see-out="fg"></output></span>
+        <input type="range" class="stats-range" min="0" max="90" step="1" value="60" data-see-in="fg">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">Ground wind <output data-see-out="vg"></output></span>
+        <input type="range" class="stats-range" min="0" max="20" step="0.5" value="5" data-see-in="vg">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">Jet stream <output data-see-out="jet"></output></span>
+        <input type="range" class="stats-range" min="0" max="60" step="1" value="25" data-see-in="jet">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">Outer scale L₀ <output data-see-out="l0"></output></span>
+        <input type="range" class="stats-range" min="5" max="100" step="1" value="25" data-see-in="l0">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">Site altitude (m)</span>
+        <input type="number" class="form-input" min="0" max="5500" step="10" value="1000" data-see-in="site">
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Telescope</legend>
+      <label class="stats-field">
+        <span class="stats-label">Model</span>
+        <select class="form-input" data-see-preset="scope"></select>
+      </label>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Focal length (mm)</span>
+          <input type="number" class="form-input" min="100" max="60000" step="1" value="2032" data-see-in="fl" data-see-of="scope">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Aperture (mm)</span>
+          <input type="number" class="form-input" min="20" max="4200" step="1" value="203" data-see-in="ap" data-see-of="scope">
+        </label>
+      </div>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Central obstruction (%)</span>
+          <input type="number" class="form-input" min="0" max="60" step="1" value="34" data-see-in="obs" data-see-of="scope">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Barlow or reducer</span>
+          <select class="form-input" data-see-in="barlow">
+            <option value="1">None</option>
+            <option value="1.5">Barlow 1.5×</option>
+            <option value="2">Barlow 2×</option>
+            <option value="2.5">Barlow 2.5×</option>
+            <option value="3">Barlow 3×</option>
+            <option value="5">Barlow 5×</option>
+            <option value="0.8">Reducer 0.8×</option>
+            <option value="0.63">Reducer 0.63×</option>
+            <option value="0.5">Reducer 0.5×</option>
+          </select>
+        </label>
+      </div>
+      <label class="stats-check">
+        <input type="checkbox" data-see-in="spider" data-see-of="scope"> Secondary held by four spider vanes
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Camera and exposure</legend>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Camera</span>
+          <select class="form-input" data-see-preset="camera"></select>
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Pixel size (µm)</span>
+          <input type="number" class="form-input" min="1" max="30" step="0.01" value="2.9" data-see-in="px" data-see-of="camera">
+        </label>
+      </div>
+      <label class="stats-field">
+        <span class="stats-label">Exposure time <output data-see-out="exp"></output></span>
+        <input type="range" class="stats-range" min="0" max="1000" step="1" value="750" data-see-in="exp">
+      </label>
+      <div class="stats-source" role="group" aria-label="How the frames are combined">
+        <button type="button" class="stats-tab active" data-see-mode="single" aria-pressed="true">One exposure</button>
+        <button type="button" class="stats-tab" data-see-mode="lucky" aria-pressed="false">Lucky imaging</button>
+      </div>
+      <label class="stats-field" data-see-row="keep" hidden>
+        <span class="stats-label">Keep the sharpest frames <output data-see-out="keep"></output></span>
+        <input type="range" class="stats-range" min="1" max="100" step="1" value="10" data-see-in="keep">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">Correction</span>
+        <select class="form-input" data-see-in="corr">
+          <option value="none">None</option>
+          <option value="tt">Tip-tilt (image motion removed)</option>
+          <option value="8">Adaptive optics, 8 × 8 actuators</option>
+          <option value="16">Adaptive optics, 16 × 16 actuators</option>
+          <option value="32">Adaptive optics, 32 × 32 actuators</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Target</legend>
+      <label class="stats-field">
+        <span class="stats-label">Object</span>
+        <select class="form-input" data-see-in="target">
+          <option value="star">A single star</option>
+          <option value="double">A double star</option>
+          <option value="jupiter">Jupiter</option>
+          <option value="saturn">Saturn</option>
+          <option value="mars">Mars</option>
+          <option value="moon">Lunar surface</option>
+        </select>
+      </label>
+      <p class="fov-info" data-see-info></p>
+      <label class="stats-field" data-see-row="sep" hidden>
+        <span class="stats-label">Separation <output data-see-out="sep"></output></span>
+        <input type="range" class="stats-range" min="0.2" max="8" step="0.05" value="1.5" data-see-in="sep">
+      </label>
+      <label class="stats-field" data-see-row="dm" hidden>
+        <span class="stats-label">Companion is fainter by <output data-see-out="dm"></output></span>
+        <input type="range" class="stats-range" min="0" max="5" step="0.1" value="1" data-see-in="dm">
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Display</legend>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Brightness scale</span>
+          <select class="form-input" data-see-in="stretch">
+            <option value="auto">Automatic</option>
+            <option value="lin">Linear</option>
+            <option value="sqrt">Square root</option>
+            <option value="log">Logarithmic</option>
+          </select>
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Playback speed</span>
+          <select class="form-input" data-see-in="speed">
+            <option value="1">Real time</option>
+            <option value="0.1" selected>10× slower</option>
+            <option value="0.01">100× slower</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="see-out">
+    <div class="see-pair">
+      <figure class="see-fig">
+        <canvas class="see-pupil" width="320" height="320" role="img" aria-label="Phase screen over the telescope aperture" data-see-pupil></canvas>
+        <figcaption class="fov-caption"><strong>Phase screen over the aperture</strong> <span data-see-pupilcap></span></figcaption>
+        <div class="see-scale" data-see-scale></div>
+      </figure>
+      <figure class="see-fig">
+        <div class="see-chart" data-see-cn2></div>
+        <figcaption class="fov-caption"><strong>C²ₙ profile</strong> and the three layers the screens move in</figcaption>
+      </figure>
+    </div>
+
+    <div class="see-pair">
+      <figure class="see-fig">
+        <canvas class="see-cam" role="img" aria-label="Instant camera frame" data-see-live></canvas>
+        <figcaption class="fov-caption"><strong>This instant</strong> <span data-see-livecap></span></figcaption>
+      </figure>
+      <figure class="see-fig">
+        <canvas class="see-cam" role="img" aria-label="Simulated exposure" data-see-exp></canvas>
+        <figcaption class="fov-caption"><strong data-see-exptitle></strong> <span data-see-expcap></span></figcaption>
+        <div class="see-progress" aria-hidden="true"><span data-see-progress></span></div>
+      </figure>
+    </div>
+
+    <div class="see-actions">
+      <button type="button" class="stats-tab" data-see-act="pause" aria-pressed="false">Pause</button>
+      <button type="button" class="stats-tab" data-see-act="expose">Expose again</button>
+      <button type="button" class="stats-tab" data-see-act="air">New atmosphere</button>
+    </div>
+
+    <figure class="see-fig see-wide">
+      <ul class="see-legend" data-see-legend></ul>
+      <div class="see-chart" data-see-prof></div>
+      <figcaption class="fov-caption"><strong>Point spread function</strong> averaged around its centre, as a fraction of a perfect telescope’s peak</figcaption>
+    </figure>
+
+    <p class="fov-warn" data-see-warn hidden></p>
+    <div class="see-math" data-see-math></div>
+    <div data-see-results></div>
+    <ul class="stats-notes" data-see-notes></ul>
+  </div>
+</section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Cihan Tuğrul Tezcan</p>
+      <a href="/gizlilik/">Privacy</a>
+    </div>
+  </footer>
+
+  <script src="/assets/js/script.js?v=2026121213"></script>
+  <script src="/assets/js/seeing.js?v=2026121213"></script>
+
+</body>
+
+</html>

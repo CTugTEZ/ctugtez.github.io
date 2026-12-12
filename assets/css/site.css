@@ -420,6 +420,56 @@ ion-icon { font-size: 1.1em; }
 }
 
 
+/* ---------------------------------------------------------------- seeing simulator */
+
+.see-out { min-width: 0; }
+.see-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+.see-pair:first-child { grid-template-columns: minmax(0, 1fr); }
+.see-pair:first-child .see-pupil { max-width: 22rem; }
+.see-fig { margin: 0; min-width: 0; }
+.see-fig .fov-caption strong { color: var(--ink); font-weight: 600; }
+.see-pupil { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius); background: var(--plate); }
+.see-cam { display: block; width: 100%; aspect-ratio: 1; background: #000; border-radius: var(--radius); image-rendering: pixelated; }
+.see-scale { display: grid; grid-template-columns: auto 1fr auto; gap: .1rem .4rem; margin-top: .45rem; font-family: var(--sans); font-size: var(--t-s); color: var(--graphite); font-variant-numeric: tabular-nums; }
+.see-ramp { grid-column: 1 / -1; height: .5rem; border-radius: 2px; background: linear-gradient(90deg, #2F6FA8, #F8FAFB 50%, #B3261E); border: 1px solid var(--rule); }
+.see-scale span:nth-child(3) { text-align: center; }
+.see-progress { height: 3px; margin-top: .5rem; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.see-progress span { display: block; height: 100%; width: 0; background: var(--halpha); transition: width .2s linear; }
+.see-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.25rem 0 2rem; }
+.see-chart { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); }
+.see-svg { display: block; width: 100%; height: auto; font-family: var(--sans); touch-action: none; }
+.see-grid { stroke: var(--rule); stroke-width: 1; }
+.see-tick { font-size: 11px; fill: var(--graphite); font-variant-numeric: tabular-nums; }
+.see-axis { font-size: 11.5px; fill: var(--graphite); }
+.see-label { font-size: 11.5px; fill: var(--ink); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.see-area { fill: rgba(47, 111, 168, .14); stroke: none; }
+.see-line-blue { fill: none; stroke: #2F6FA8; stroke-width: 2; stroke-linejoin: round; }
+.see-layer { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.see-dot { fill: #2F6FA8; stroke: var(--paper); stroke-width: 2; }
+.see-dot-red { fill: var(--halpha); stroke: var(--paper); stroke-width: 2; }
+.see-cross { stroke: var(--graphite); stroke-width: 1; }
+.see-half { stroke: var(--halpha); stroke-width: 1; stroke-dasharray: 2 3; }
+.see-s-meas { fill: none; stroke: #B3261E; stroke-width: 2.5; stroke-linejoin: round; }
+.see-s-theory { fill: none; stroke: #2F6FA8; stroke-width: 2; stroke-dasharray: 7 4; }
+.see-s-live { fill: none; stroke: #B07A12; stroke-width: 1.5; stroke-linejoin: round; }
+.see-s-diff { fill: none; stroke: var(--graphite); stroke-width: 1.25; stroke-dasharray: 1.5 3; }
+.see-legend { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin: 0 0 .6rem; padding: 0; list-style: none; font-family: var(--sans); font-size: var(--t-s); color: var(--ink); }
+.see-legend li { display: flex; align-items: center; gap: .4rem; }
+.see-wide { margin-bottom: 1.5rem; }
+.see-h { margin: 2rem 0 .6rem; font-family: var(--sans); font-weight: 600; font-size: var(--t-m); }
+.see-eq { margin: 0; font-family: var(--sans); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.see-eq div { display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; padding: .5rem .2rem; border-bottom: 1px solid var(--rule); }
+.see-eq dt { font-family: var(--serif); font-style: italic; color: var(--ink); }
+.see-eq dd { margin: 0; color: var(--ink); }
+.see-eq dd span { display: block; color: var(--graphite); }
+
+@media (min-width: 37.5em) {
+  .see-pair:first-child { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .see-pair:first-child .see-pupil { max-width: none; }
+  .see-eq div { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1rem; }
+}
+
+
 /* ---------------------------------------------------------------- responsive */
 
 @media (min-width: 37.5em) {

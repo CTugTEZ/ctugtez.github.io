@@ -1,0 +1,239 @@
+<!--tool
+{
+  "slug": "seeing",
+  "order": 6,
+  "title": ["Seeing simulator", "Seeing simülatörü"],
+  "summary": ["Build a turbulent atmosphere from a seeing or r₀ value, watch it drift across your telescope and see the star or planet your camera records.",
+              "Bir seeing ya da r₀ değerinden türbülanslı bir atmosfer kurun, teleskobunuzun önünden geçişini izleyin ve kameranızın kaydettiği yıldızı ya da gezegeni görün."],
+  "intro": ["Enter the seeing, or the Fried parameter r₀, and the shape of the turbulence profile. The simulator turns them into a C²ₙ profile and three layers of phase screens that drift with the wind across your telescope’s aperture. Every instant is a Fourier-optics image; the exposure adds them up, so you can watch speckles freeze, dance and average into the seeing disk, and read the FWHM and the Strehl ratio of what you would record.",
+            "Seeing’i ya da Fried parametresi r₀’ı ve türbülans profilinin biçimini girin. Simülatör bunları bir C²ₙ profiline ve rüzgârla teleskobunuzun açıklığı önünden geçen üç katman phase screen’e dönüştürür. Her an Fourier optiğiyle hesaplanan bir görüntüdür; poz bunları toplar. Böylece speckle’ların donup dans ettiğini ve seeing diskine dönüştüğünü izleyebilir, kaydedeceğiniz görüntünün FWHM ve Strehl oranını okuyabilirsiniz."],
+  "scripts": ["seeing.js"]
+}
+-->
+<section class="fov see" data-see>
+  <div class="fov-controls">
+
+    <fieldset class="fov-group">
+      <legend>{{Atmosphere||Atmosfer}}</legend>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">{{Seeing (″)||Seeing (″)}}</span>
+          <input type="number" class="form-input" min="0.2" max="6" step="0.05" value="1.5" data-see-in="seeing">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">r₀ (cm)</span>
+          <input type="number" class="form-input" min="1.5" max="60" step="0.1" value="6.7" data-see-in="r0">
+        </label>
+      </div>
+      <p class="fov-info">{{Both at 500 nm, at the zenith; change either one.||İkisi de 500 nm’de ve başucunda; birini değiştirmeniz yeter.}}</p>
+      <label class="stats-field">
+        <span class="stats-label">{{Target altitude||Hedefin yüksekliği}} <output data-see-out="alt"></output></span>
+        <input type="range" class="stats-range" min="15" max="90" step="1" value="60" data-see-in="alt">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">{{Filter (wavelength)||Filtre (dalga boyu)}}</span>
+        <select class="form-input" data-see-in="lam">
+          <option value="445">B (445 nm)</option>
+          <option value="551" selected>V (551 nm)</option>
+          <option value="658">R (658 nm)</option>
+          <option value="656.3">Hα (656 nm)</option>
+          <option value="806">I (806 nm)</option>
+          <option value="1250">J (1.25 µm)</option>
+          <option value="1650">H (1.65 µm)</option>
+          <option value="2200">K (2.2 µm)</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Turbulence profile||Türbülans profili}}</legend>
+      <label class="stats-field">
+        <span class="stats-label">{{Share of the ground layer||Yer katmanının payı}} <output data-see-out="fg"></output></span>
+        <input type="range" class="stats-range" min="0" max="90" step="1" value="60" data-see-in="fg">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">{{Ground wind||Yer rüzgârı}} <output data-see-out="vg"></output></span>
+        <input type="range" class="stats-range" min="0" max="20" step="0.5" value="5" data-see-in="vg">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">{{Jet stream||Jet akımı}} <output data-see-out="jet"></output></span>
+        <input type="range" class="stats-range" min="0" max="60" step="1" value="25" data-see-in="jet">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">{{Outer scale L₀||Dış ölçek L₀}} <output data-see-out="l0"></output></span>
+        <input type="range" class="stats-range" min="5" max="100" step="1" value="25" data-see-in="l0">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">{{Site altitude (m)||Gözlem yerinin rakımı (m)}}</span>
+        <input type="number" class="form-input" min="0" max="5500" step="10" value="1000" data-see-in="site">
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Telescope||Teleskop}}</legend>
+      <label class="stats-field">
+        <span class="stats-label">{{Model||Model}}</span>
+        <select class="form-input" data-see-preset="scope"></select>
+      </label>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">{{Focal length (mm)||Odak uzunluğu (mm)}}</span>
+          <input type="number" class="form-input" min="100" max="60000" step="1" value="2032" data-see-in="fl" data-see-of="scope">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">{{Aperture (mm)||Açıklık çapı (mm)}}</span>
+          <input type="number" class="form-input" min="20" max="4200" step="1" value="203" data-see-in="ap" data-see-of="scope">
+        </label>
+      </div>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">{{Central obstruction (%)||Merkezî engel (%)}}</span>
+          <input type="number" class="form-input" min="0" max="60" step="1" value="34" data-see-in="obs" data-see-of="scope">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">{{Barlow or reducer||Barlow ya da odak kısaltıcı}}</span>
+          <select class="form-input" data-see-in="barlow">
+            <option value="1">{{None||Yok}}</option>
+            <option value="1.5">Barlow 1.5×</option>
+            <option value="2">Barlow 2×</option>
+            <option value="2.5">Barlow 2.5×</option>
+            <option value="3">Barlow 3×</option>
+            <option value="5">Barlow 5×</option>
+            <option value="0.8">{{Reducer||Odak kısaltıcı}} 0.8×</option>
+            <option value="0.63">{{Reducer||Odak kısaltıcı}} 0.63×</option>
+            <option value="0.5">{{Reducer||Odak kısaltıcı}} 0.5×</option>
+          </select>
+        </label>
+      </div>
+      <label class="stats-check">
+        <input type="checkbox" data-see-in="spider" data-see-of="scope"> {{Secondary held by four spider vanes||İkincil ayna dört kollu örümcekle tutuluyor}}
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Camera and exposure||Kamera ve poz}}</legend>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">{{Camera||Kamera}}</span>
+          <select class="form-input" data-see-preset="camera"></select>
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">{{Pixel size (µm)||Piksel boyutu (µm)}}</span>
+          <input type="number" class="form-input" min="1" max="30" step="0.01" value="2.9" data-see-in="px" data-see-of="camera">
+        </label>
+      </div>
+      <label class="stats-field">
+        <span class="stats-label">{{Exposure time||Poz süresi}} <output data-see-out="exp"></output></span>
+        <input type="range" class="stats-range" min="0" max="1000" step="1" value="750" data-see-in="exp">
+      </label>
+      <div class="stats-source" role="group" aria-label="{{How the frames are combined||Karelerin birleştirilmesi}}">
+        <button type="button" class="stats-tab active" data-see-mode="single" aria-pressed="true">{{One exposure||Tek poz}}</button>
+        <button type="button" class="stats-tab" data-see-mode="lucky" aria-pressed="false">{{Lucky imaging||Şanslı görüntüleme}}</button>
+      </div>
+      <label class="stats-field" data-see-row="keep" hidden>
+        <span class="stats-label">{{Keep the sharpest frames||En keskin kareleri tut}} <output data-see-out="keep"></output></span>
+        <input type="range" class="stats-range" min="1" max="100" step="1" value="10" data-see-in="keep">
+      </label>
+      <label class="stats-field">
+        <span class="stats-label">{{Correction||Düzeltme}}</span>
+        <select class="form-input" data-see-in="corr">
+          <option value="none">{{None||Yok}}</option>
+          <option value="tt">{{Tip-tilt (image motion removed)||Tip-tilt (görüntü kayması giderilir)}}</option>
+          <option value="8">{{Adaptive optics, 8 × 8 actuators||Uyarlamalı optik, 8 × 8 eyleyici}}</option>
+          <option value="16">{{Adaptive optics, 16 × 16 actuators||Uyarlamalı optik, 16 × 16 eyleyici}}</option>
+          <option value="32">{{Adaptive optics, 32 × 32 actuators||Uyarlamalı optik, 32 × 32 eyleyici}}</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Target||Hedef}}</legend>
+      <label class="stats-field">
+        <span class="stats-label">{{Object||Gök cismi}}</span>
+        <select class="form-input" data-see-in="target">
+          <option value="star">{{A single star||Tek yıldız}}</option>
+          <option value="double">{{A double star||Çift yıldız}}</option>
+          <option value="jupiter">{{Jupiter||Jüpiter}}</option>
+          <option value="saturn">{{Saturn||Satürn}}</option>
+          <option value="mars">Mars</option>
+          <option value="moon">{{Lunar surface||Ay yüzeyi}}</option>
+        </select>
+      </label>
+      <p class="fov-info" data-see-info></p>
+      <label class="stats-field" data-see-row="sep" hidden>
+        <span class="stats-label">{{Separation||Ayrıklık}} <output data-see-out="sep"></output></span>
+        <input type="range" class="stats-range" min="0.2" max="8" step="0.05" value="1.5" data-see-in="sep">
+      </label>
+      <label class="stats-field" data-see-row="dm" hidden>
+        <span class="stats-label">{{Companion is fainter by||Eşlikçi şu kadar sönük}} <output data-see-out="dm"></output></span>
+        <input type="range" class="stats-range" min="0" max="5" step="0.1" value="1" data-see-in="dm">
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Display||Gösterim}}</legend>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">{{Brightness scale||Parlaklık ölçeği}}</span>
+          <select class="form-input" data-see-in="stretch">
+            <option value="auto">{{Automatic||Otomatik}}</option>
+            <option value="lin">{{Linear||Doğrusal}}</option>
+            <option value="sqrt">{{Square root||Karekök}}</option>
+            <option value="log">{{Logarithmic||Logaritmik}}</option>
+          </select>
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">{{Playback speed||Oynatma hızı}}</span>
+          <select class="form-input" data-see-in="speed">
+            <option value="1">{{Real time||Gerçek zaman}}</option>
+            <option value="0.1" selected>{{10× slower||10× yavaş}}</option>
+            <option value="0.01">{{100× slower||100× yavaş}}</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="see-out">
+    <div class="see-pair">
+      <figure class="see-fig">
+        <canvas class="see-pupil" width="320" height="320" role="img" aria-label="{{Phase screen over the telescope aperture||Teleskop açıklığı üzerindeki phase screen}}" data-see-pupil></canvas>
+        <figcaption class="fov-caption"><strong>{{Phase screen over the aperture||Açıklık üzerindeki phase screen}}</strong> <span data-see-pupilcap></span></figcaption>
+        <div class="see-scale" data-see-scale></div>
+      </figure>
+      <figure class="see-fig">
+        <div class="see-chart" data-see-cn2></div>
+        <figcaption class="fov-caption"><strong>{{C²ₙ profile||C²ₙ profili}}</strong> {{and the three layers the screens move in||ve phase screen’lerin hareket ettiği üç katman}}</figcaption>
+      </figure>
+    </div>
+
+    <div class="see-pair">
+      <figure class="see-fig">
+        <canvas class="see-cam" role="img" aria-label="{{Instant camera frame||Anlık kamera karesi}}" data-see-live></canvas>
+        <figcaption class="fov-caption"><strong>{{This instant||Bu an}}</strong> <span data-see-livecap></span></figcaption>
+      </figure>
+      <figure class="see-fig">
+        <canvas class="see-cam" role="img" aria-label="{{Simulated exposure||Benzetilen poz}}" data-see-exp></canvas>
+        <figcaption class="fov-caption"><strong data-see-exptitle></strong> <span data-see-expcap></span></figcaption>
+        <div class="see-progress" aria-hidden="true"><span data-see-progress></span></div>
+      </figure>
+    </div>
+
+    <div class="see-actions">
+      <button type="button" class="stats-tab" data-see-act="pause" aria-pressed="false">{{Pause||Duraklat}}</button>
+      <button type="button" class="stats-tab" data-see-act="expose">{{Expose again||Yeniden pozla}}</button>
+      <button type="button" class="stats-tab" data-see-act="air">{{New atmosphere||Yeni atmosfer}}</button>
+    </div>
+
+    <figure class="see-fig see-wide">
+      <ul class="see-legend" data-see-legend></ul>
+      <div class="see-chart" data-see-prof></div>
+      <figcaption class="fov-caption"><strong>{{Point spread function||Nokta yayılım fonksiyonu (PSF)}}</strong> {{averaged around its centre, as a fraction of a perfect telescope’s peak||merkezi çevresinde ortalanmış, kusursuz bir teleskobun tepe değerine oranla}}</figcaption>
+    </figure>
+
+    <p class="fov-warn" data-see-warn hidden></p>
+    <div class="see-math" data-see-math></div>
+    <div data-see-results></div>
+    <ul class="stats-notes" data-see-notes></ul>
+  </div>
+</section>
