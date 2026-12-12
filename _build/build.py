@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121203'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121204'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -432,8 +432,8 @@ def main_page(lang):
 
     tools = f'''          <div class="wrap row">
             <div class="body">
-              <p class="section-note">{T('Interactive tools that run live on my home server. Each opens on its own page.',
-                                         'Ev sunucumda canlı çalışan etkileşimli araçlar. Her biri kendi sayfasında açılır.')}</p>
+              <p class="section-note">{T('Interactive tools for working with data. Each one opens on its own page.',
+                                         'Veriyle çalışmak için etkileşimli araçlar. Her biri kendi sayfasında açılır.')}</p>
 {tool_list(pg)}
             </div>
           </div>'''
@@ -488,7 +488,10 @@ def main_page(lang):
             <li><a href="https://www.linkedin.com/in/cihan-tu%C4%9Frul-tezcan" target="_blank" rel="noopener">LinkedIn</a></li>
           </ul>
         </div>
-        <img class="portrait" src="/assets/images/ctt_photo.jpg" alt="{T('Portrait of Cihan Tuğrul Tezcan', 'Cihan Tuğrul Tezcan’ın portresi')}" width="220" height="220">
+        <div class="portrait-wrap">
+          <div class="pupil" aria-hidden="true"><div class="pupil-flow"></div></div>
+          <img class="portrait" src="/assets/images/ctt_photo.jpg" alt="{T('Portrait of Cihan Tuğrul Tezcan', 'Cihan Tuğrul Tezcan’ın portresi')}" width="220" height="220">
+        </div>
       </div>
       {LIGHTCURVE}
     </section>
@@ -513,7 +516,7 @@ def tools_index(lang):
     pg = Page(lang, '/tools/')
     T = pg.T
     page = pg.head(T('Tools — Cihan Tuğrul Tezcan', 'Araçlar — Cihan Tuğrul Tezcan'),
-                   T('Interactive tools that run live on a home server.', 'Ev sunucusunda canlı çalışan etkileşimli araçlar.'))
+                   T('Interactive tools by Cihan Tuğrul Tezcan.', 'Cihan Tuğrul Tezcan’ın etkileşimli araçları.'))
     page += pg.topbar()
     page += f'''
   <main id="main" class="subpage">
@@ -521,8 +524,8 @@ def tools_index(lang):
       <p class="gutter crumb"><a href="{pg.home}">{T('Home', 'Ana sayfa')}</a></p>
       <div class="body">
         <h1 class="page-title">{T('Tools', 'Araçlar')}</h1>
-        <p class="page-intro">{T('Interactive tools that run live on my home server. If the server is offline, a tool says so.',
-                                 'Ev sunucumda canlı çalışan etkileşimli araçlar. Sunucu kapalıysa araç bunu belirtir.')}</p>
+        <p class="page-intro">{T('Interactive tools for working with data. If a tool is temporarily unavailable, it says so.',
+                                 'Veriyle çalışmak için etkileşimli araçlar. Bir araç geçici olarak kullanılamıyorsa bunu belirtir.')}</p>
       </div>
     </div>
     <div class="wrap row">

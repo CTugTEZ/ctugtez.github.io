@@ -2,7 +2,7 @@
 
 /**
  * Statistics playground (Tools page).
- * Talks to the home server API (Flask + SciPy behind Tailscale Funnel) and draws with Plotly.
+ * Talks to the analysis API (Flask + SciPy behind Tailscale Funnel) and draws with Plotly.
  * Plotly is loaded lazily the first time the Tools tab is opened.
  */
 (function () {
@@ -240,7 +240,7 @@
 
     busy = true;
     el.results.classList.add('loading');
-    setStatus(L('Computing on the home server…', 'Ev sunucusunda hesaplanıyor…'));
+    setStatus(L('Computing…', 'Hesaplanıyor…'));
     const abort = new AbortController();
     const t = setTimeout(() => abort.abort(), TIMEOUT_MS);
     try {
@@ -268,10 +268,10 @@
       } else if (res.status === 400 && json && json.error) {
         setStatus(json.error, 'error');
       } else {
-        setStatus(L('The statistics server is currently offline. Please try again later.', 'İstatistik sunucusu şu an çevrimdışı. Lütfen daha sonra tekrar deneyin.'), 'error');
+        setStatus(L('The tool is temporarily unavailable. Please try again later.', 'Araç şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.'), 'error');
       }
     } catch (_) {
-      setStatus(L('The statistics server is currently offline. Please try again later.', 'İstatistik sunucusu şu an çevrimdışı. Lütfen daha sonra tekrar deneyin.'), 'error');
+      setStatus(L('The tool is temporarily unavailable. Please try again later.', 'Araç şu an kullanılamıyor. Lütfen daha sonra tekrar deneyin.'), 'error');
     } finally {
       clearTimeout(t);
       busy = false;
