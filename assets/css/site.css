@@ -130,21 +130,33 @@ a:hover { text-decoration-thickness: 2px; }
 .btn:hover, .form-btn:hover:not(:disabled) { background: var(--halpha); }
 .form-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-/* portrait inside a "telescope pupil": a turbulence phase screen drifts behind it (frozen flow) */
-.portrait-wrap { position: relative; width: clamp(170px, 24vw, 300px); aspect-ratio: 1; display: grid; place-items: center; }
-.pupil { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #6E7B96; }
-.pupil-flow {
-  position: absolute; top: 0; left: 0; width: 200%; height: 100%;
-  background: url("/assets/images/phase-screen.webp") repeat-x 0 0 / 50% 100%;
-  animation: flow 48s linear infinite;
+/* turbulence cloud: a phase screen drifting right to left behind the portrait (frozen flow),
+   fading out with no visible edge before it reaches the text */
+.hero-stage { position: relative; }
+.turbulence {
+  position: absolute; z-index: 0; pointer-events: none;
+  top: -4rem; bottom: -2rem; left: 42%; right: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 50%, #000 90%, transparent 100%),
+                      linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to right, transparent 0%, #000 50%, #000 90%, transparent 100%),
+                      linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+          mask-composite: intersect;
+}
+.turbulence-flow {
+  position: absolute; top: 0; left: 0; bottom: 0; width: calc(100% + 520px);
+  background: url("/assets/images/phase-screen.webp") repeat 0 0 / 520px 520px;
+  animation: flow 55s linear infinite;
   will-change: transform;
 }
-@keyframes flow { to { transform: translateX(-50%); } }
+@keyframes flow { to { transform: translateX(-520px); } }
+.hero-grid { position: relative; z-index: 1; }
 
 .portrait {
-  position: relative; width: 74%; aspect-ratio: 1; object-fit: cover;
+  width: clamp(150px, 20vw, 240px); aspect-ratio: 1; object-fit: cover;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--plate);
+  box-shadow: 0 0 0 5px var(--plate);
   filter: grayscale(1) contrast(1.05);
 }
 
@@ -414,7 +426,10 @@ ion-icon { font-size: 1.1em; }
   .nav { overflow-x: auto; scrollbar-width: none; gap: 1.1rem; }
   .nav::-webkit-scrollbar { display: none; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .portrait-wrap { order: -1; width: 150px; }
+  .portrait { order: -1; width: 120px; }
+  .turbulence { left: 0; top: -2rem; bottom: auto; height: 13rem;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 50%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 25%, #000 55%, transparent 100%);
+            mask-image: linear-gradient(to right, #000 0%, #000 50%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 25%, #000 55%, transparent 100%); }
   .skills div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
   .stats-fit-table thead { display: none; }
   .stats-fit-table tr { display: block; padding: .5rem 0; border-bottom: 1px solid var(--rule); }
@@ -426,7 +441,7 @@ ion-icon { font-size: 1.1em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .lc-model { animation: none; clip-path: none; }
-  .pupil-flow { animation: none; }
+  .turbulence-flow { animation: none; }
   .fold[open] .fold-body { animation: none; }
   .fold-icon::before, .fold-icon::after { transition: none; }
 }

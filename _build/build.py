@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121205'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121206'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -497,6 +497,8 @@ def main_page(lang):
   <main id="main">
 
     <section class="hero" id="top">
+      <div class="hero-stage">
+      <div class="turbulence" aria-hidden="true"><div class="turbulence-flow"></div></div>
       <div class="wrap hero-grid">
         <div class="hero-text">
           <h1 class="name">Cihan Tuğrul Tezcan</h1>
@@ -513,10 +515,8 @@ def main_page(lang):
             <li><a href="https://www.linkedin.com/in/cihan-tu%C4%9Frul-tezcan" target="_blank" rel="noopener">LinkedIn</a></li>
           </ul>
         </div>
-        <div class="portrait-wrap">
-          <div class="pupil" aria-hidden="true"><div class="pupil-flow"></div></div>
-          <img class="portrait" src="/assets/images/ctt_photo.jpg" alt="{T('Portrait of Cihan Tuğrul Tezcan', 'Cihan Tuğrul Tezcan’ın portresi')}" width="220" height="220">
-        </div>
+        <img class="portrait" src="/assets/images/ctt_photo.jpg" alt="{T('Portrait of Cihan Tuğrul Tezcan', 'Cihan Tuğrul Tezcan’ın portresi')}" width="220" height="220">
+      </div>
       </div>
       {LIGHTCURVE}
     </section>
