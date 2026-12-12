@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Field of view calculator — Cihan Tuğrul Tezcan</title>
+  <script>
+    (function () {
+      if (/[?&]lang=en\b/.test(location.search)) return;
+      var pick = null;
+      try { pick = localStorage.getItem('lang'); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      if (pick === 'tr' || (!pick && /^tr\b/i.test(nav))) location.replace('/tr' + location.pathname + location.hash);
+    })();
+  </script>
+  <meta name="description" content="See how the Sun, the Moon, the planets and every Messier object will look through your telescope, with an eyepiece or a camera.">
+  <meta name="author" content="Cihan Tuğrul Tezcan">
+  <meta name="theme-color" content="#EEF1F4">
+  <link rel="canonical" href="https://ctugtez.github.io/tools/fov/">
+  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/tools/fov/">
+  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/tools/fov/">
+  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/tools/fov/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
+  <meta property="og:title" content="Field of view calculator — Cihan Tuğrul Tezcan">
+  <meta property="og:description" content="See how the Sun, the Moon, the planets and every Messier object will look through your telescope, with an eyepiece or a camera.">
+  <meta property="og:url" content="https://ctugtez.github.io/tools/fov/">
+  <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026121210">
+</head>
+
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-name" href="/">C. T. Tezcan</a>
+      <nav aria-label="Sections">
+        <ul class="nav">
+          <li><a href="/#research">Research</a></li>
+          <li><a href="/#publications">Publications</a></li>
+          <li><a href="/#experience">Experience</a></li>
+          <li><a href="/#tools" aria-current="page">Tools</a></li>
+          <li><a href="/#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Language">
+        <li><a href="/tools/fov/" hreflang="en" lang="en" data-lang-link aria-current="page" title="English">EN</a></li>
+        <li><a href="/tr/tools/fov/" hreflang="tr" lang="tr" data-lang-link title="Türkçe">TR</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="/tools/">All tools</a></p>
+      <div class="body">
+        <h1 class="page-title">Field of view calculator</h1>
+        <p class="page-intro">Pick a target, enter your telescope and choose an eyepiece or a camera, with a Barlow or a reducer if you use one. The view, the magnification or image scale and the true field update as you type.</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body tool-body">
+<section class="fov" data-fov>
+  <div class="fov-controls">
+
+    <fieldset class="fov-group">
+      <legend>Target</legend>
+      <label class="stats-field">
+        <span class="stats-label">Object</span>
+        <select class="form-input" data-fov-object></select>
+      </label>
+      <p class="fov-info" data-fov-info></p>
+      <label class="stats-field" data-fov-row="size" hidden>
+        <span class="stats-label">Apparent diameter <output data-fov-out="size"></output></span>
+        <input type="range" class="stats-range" min="0" max="1000" step="1" value="500" data-fov-in="size">
+      </label>
+      <label class="stats-field" data-fov-row="phase" hidden>
+        <span class="stats-label">Phase <output data-fov-out="phase"></output></span>
+        <input type="range" class="stats-range" min="0" max="360" step="1" value="120" data-fov-in="phase">
+      </label>
+      <label class="stats-field" data-fov-row="tilt" hidden>
+        <span class="stats-label">Ring tilt <output data-fov-out="tilt"></output></span>
+        <input type="range" class="stats-range" min="0" max="27" step="0.5" value="15" data-fov-in="tilt">
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Telescope</legend>
+      <label class="stats-field">
+        <span class="stats-label">Model</span>
+        <select class="form-input" data-fov-preset="scope"></select>
+      </label>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Focal length (mm)</span>
+          <input type="number" class="form-input" min="50" max="50000" step="1" value="1200" data-fov-in="fl" data-fov-of="scope">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Aperture (mm)</span>
+          <input type="number" class="form-input" min="10" max="10000" step="1" value="200" data-fov-in="ap" data-fov-of="scope">
+        </label>
+      </div>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Barlow or reducer</span>
+          <select class="form-input" data-fov-in="barlow">
+            <option value="1">None</option>
+            <option value="1.5">Barlow 1.5×</option>
+            <option value="2">Barlow 2×</option>
+            <option value="2.5">Barlow 2.5×</option>
+            <option value="3">Barlow 3×</option>
+            <option value="5">Barlow 5×</option>
+            <option value="0.8">Reducer 0.8×</option>
+            <option value="0.63">Reducer 0.63×</option>
+            <option value="0.5">Reducer 0.5×</option>
+            <option value="custom">Other factor</option>
+          </select>
+        </label>
+        <label class="stats-field" data-fov-row="factor" hidden>
+          <span class="stats-label">Factor (×)</span>
+          <input type="number" class="form-input" min="0.2" max="10" step="0.01" value="1.5" data-fov-in="factor">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Eyepiece or camera</legend>
+      <div class="stats-source" role="group" aria-label="Observe with">
+        <button type="button" class="stats-tab active" data-fov-mode="eyepiece" aria-pressed="true">Eyepiece</button>
+        <button type="button" class="stats-tab" data-fov-mode="camera" aria-pressed="false">Camera</button>
+      </div>
+
+      <div data-fov-panel="eyepiece">
+        <label class="stats-field">
+          <span class="stats-label">Eyepiece</span>
+          <select class="form-input" data-fov-preset="eyepiece"></select>
+        </label>
+        <div class="fov-pair">
+          <label class="stats-field">
+            <span class="stats-label">Focal length (mm)</span>
+            <input type="number" class="form-input" min="1" max="60" step="0.1" value="25" data-fov-in="efl" data-fov-of="eyepiece">
+          </label>
+          <label class="stats-field">
+            <span class="stats-label">Apparent field (°)</span>
+            <input type="number" class="form-input" min="20" max="120" step="1" value="52" data-fov-in="afov" data-fov-of="eyepiece">
+          </label>
+        </div>
+        <label class="stats-field">
+          <span class="stats-label">Field stop (mm, optional, more accurate)</span>
+          <input type="number" class="form-input" min="0" max="60" step="0.1" placeholder="e.g. 21.6" data-fov-in="stop">
+        </label>
+      </div>
+
+      <div data-fov-panel="camera" hidden>
+        <label class="stats-field">
+          <span class="stats-label">Camera</span>
+          <select class="form-input" data-fov-preset="camera"></select>
+        </label>
+        <div class="fov-pair">
+          <label class="stats-field">
+            <span class="stats-label">Width (pixels)</span>
+            <input type="number" class="form-input" min="16" max="20000" step="1" value="3008" data-fov-in="pw" data-fov-of="camera">
+          </label>
+          <label class="stats-field">
+            <span class="stats-label">Height (pixels)</span>
+            <input type="number" class="form-input" min="16" max="20000" step="1" value="3008" data-fov-in="ph" data-fov-of="camera">
+          </label>
+        </div>
+        <label class="stats-field">
+          <span class="stats-label">Pixel size (µm)</span>
+          <input type="number" class="form-input" min="0.5" max="30" step="0.01" value="3.76" data-fov-in="px" data-fov-of="camera">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Camera rotation <output data-fov-out="rot"></output></span>
+          <input type="range" class="stats-range" min="-90" max="90" step="1" value="0" data-fov-in="rot">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Sky</legend>
+      <label class="stats-field">
+        <span class="stats-label">Seeing (star image size) <output data-fov-out="seeing"></output></span>
+        <input type="range" class="stats-range" min="0.5" max="5" step="0.1" value="2" data-fov-in="seeing">
+      </label>
+      <label class="stats-check">
+        <input type="checkbox" data-fov-in="moon"> Show the full Moon’s outline for scale
+      </label>
+    </fieldset>
+  </div>
+
+  <div class="fov-out">
+    <figure class="fov-figure">
+      <canvas class="fov-canvas" role="img" data-fov-canvas></canvas>
+      <figcaption class="fov-caption" data-fov-caption></figcaption>
+    </figure>
+    <p class="fov-warn" data-fov-warn hidden></p>
+    <dl class="stats-kv-grid fov-results" data-fov-results></dl>
+    <ul class="stats-notes" data-fov-notes></ul>
+  </div>
+</section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Cihan Tuğrul Tezcan</p>
+      <a href="/gizlilik/">Privacy</a>
+    </div>
+  </footer>
+
+  <script src="/assets/js/script.js?v=2026121210"></script>
+  <script src="/assets/js/fov.js?v=2026121210"></script>
+
+</body>
+
+</html>

@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121209'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121210'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -525,8 +525,8 @@ def main_page(lang):
 
     tools = f'''          <div class="wrap row">
             <div class="body">
-              <p class="section-note">{T('Interactive tools for working with data. Each one opens on its own page.',
-                                         'Veriyle çalışmak için etkileşimli araçlar. Her biri kendi sayfasında açılır.')}</p>
+              <p class="section-note">{T('Interactive tools for observing and for working with data. Each one opens on its own page.',
+                                         'Gözlem ve veri çalışmaları için etkileşimli araçlar. Her biri kendi sayfasında açılır.')}</p>
 {tool_list(pg)}
             </div>
           </div>'''
@@ -620,8 +620,8 @@ def tools_index(lang):
       <p class="gutter crumb"><a href="{pg.home}">{T('Home', 'Ana sayfa')}</a></p>
       <div class="body">
         <h1 class="page-title">{T('Tools', 'Araçlar')}</h1>
-        <p class="page-intro">{T('Interactive tools for working with data. If a tool is temporarily unavailable, it says so.',
-                                 'Veriyle çalışmak için etkileşimli araçlar. Bir araç geçici olarak kullanılamıyorsa bunu belirtir.')}</p>
+        <p class="page-intro">{T('Interactive tools for observing and for working with data. If a tool is temporarily unavailable, it says so.',
+                                 'Gözlem ve veri çalışmaları için etkileşimli araçlar. Bir araç geçici olarak kullanılamıyorsa bunu belirtir.')}</p>
       </div>
     </div>
     <div class="wrap row">

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Görüş alanı hesaplayıcı — Cihan Tuğrul Tezcan</title>
+  <meta name="description" content="Güneş, Ay, gezegenler ve tüm Messier cisimlerinin teleskobunuzla, göz merceği ya da kamerayla nasıl görüneceğini görün.">
+  <meta name="author" content="Cihan Tuğrul Tezcan">
+  <meta name="theme-color" content="#EEF1F4">
+  <link rel="canonical" href="https://ctugtez.github.io/tr/tools/fov/">
+  <link rel="alternate" hreflang="en" href="https://ctugtez.github.io/tools/fov/">
+  <link rel="alternate" hreflang="tr" href="https://ctugtez.github.io/tr/tools/fov/">
+  <link rel="alternate" hreflang="x-default" href="https://ctugtez.github.io/tools/fov/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Cihan Tuğrul Tezcan">
+  <meta property="og:title" content="Görüş alanı hesaplayıcı — Cihan Tuğrul Tezcan">
+  <meta property="og:description" content="Güneş, Ay, gezegenler ve tüm Messier cisimlerinin teleskobunuzla, göz merceği ya da kamerayla nasıl görüneceğini görün.">
+  <meta property="og:url" content="https://ctugtez.github.io/tr/tools/fov/">
+  <meta property="og:image" content="https://ctugtez.github.io/assets/images/ctt_photo.jpg">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/images/icon-observational.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026121210">
+</head>
+
+<body>
+
+  <a class="skip" href="#main">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="topbar-name" href="/tr/">C. T. Tezcan</a>
+      <nav aria-label="Bölümler">
+        <ul class="nav">
+          <li><a href="/tr/#research">Araştırma</a></li>
+          <li><a href="/tr/#publications">Yayınlar</a></li>
+          <li><a href="/tr/#experience">Deneyim</a></li>
+          <li><a href="/tr/#tools" aria-current="page">Araçlar</a></li>
+          <li><a href="/tr/#contact">İletişim</a></li>
+        </ul>
+      </nav>
+      <ul class="lang" aria-label="Dil">
+        <li><a href="/tools/fov/?lang=en" hreflang="en" lang="en" data-lang-link title="English">EN</a></li>
+        <li><a href="/tr/tools/fov/" hreflang="tr" lang="tr" data-lang-link aria-current="page" title="Türkçe">TR</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" class="subpage">
+    <div class="wrap row page-head">
+      <p class="gutter crumb"><a href="/tr/tools/">Tüm araçlar</a></p>
+      <div class="body">
+        <h1 class="page-title">Görüş alanı hesaplayıcı</h1>
+        <p class="page-intro">Bir hedef seçin, teleskobunuzu girin ve göz merceği ya da kamera seçin; kullanıyorsanız Barlow ya da odak kısaltıcı da ekleyin. Görüntü, büyütme ya da görüntü ölçeği ve gerçek görüş alanı siz yazdıkça güncellenir.</p>
+      </div>
+    </div>
+    <div class="wrap row">
+      <div class="body tool-body">
+<section class="fov" data-fov>
+  <div class="fov-controls">
+
+    <fieldset class="fov-group">
+      <legend>Hedef</legend>
+      <label class="stats-field">
+        <span class="stats-label">Gök cismi</span>
+        <select class="form-input" data-fov-object></select>
+      </label>
+      <p class="fov-info" data-fov-info></p>
+      <label class="stats-field" data-fov-row="size" hidden>
+        <span class="stats-label">Görünür çap <output data-fov-out="size"></output></span>
+        <input type="range" class="stats-range" min="0" max="1000" step="1" value="500" data-fov-in="size">
+      </label>
+      <label class="stats-field" data-fov-row="phase" hidden>
+        <span class="stats-label">Evre <output data-fov-out="phase"></output></span>
+        <input type="range" class="stats-range" min="0" max="360" step="1" value="120" data-fov-in="phase">
+      </label>
+      <label class="stats-field" data-fov-row="tilt" hidden>
+        <span class="stats-label">Halka eğikliği <output data-fov-out="tilt"></output></span>
+        <input type="range" class="stats-range" min="0" max="27" step="0.5" value="15" data-fov-in="tilt">
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Teleskop</legend>
+      <label class="stats-field">
+        <span class="stats-label">Model</span>
+        <select class="form-input" data-fov-preset="scope"></select>
+      </label>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Odak uzunluğu (mm)</span>
+          <input type="number" class="form-input" min="50" max="50000" step="1" value="1200" data-fov-in="fl" data-fov-of="scope">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Açıklık çapı (mm)</span>
+          <input type="number" class="form-input" min="10" max="10000" step="1" value="200" data-fov-in="ap" data-fov-of="scope">
+        </label>
+      </div>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">Barlow ya da odak kısaltıcı</span>
+          <select class="form-input" data-fov-in="barlow">
+            <option value="1">Yok</option>
+            <option value="1.5">Barlow 1.5×</option>
+            <option value="2">Barlow 2×</option>
+            <option value="2.5">Barlow 2.5×</option>
+            <option value="3">Barlow 3×</option>
+            <option value="5">Barlow 5×</option>
+            <option value="0.8">Odak kısaltıcı 0.8×</option>
+            <option value="0.63">Odak kısaltıcı 0.63×</option>
+            <option value="0.5">Odak kısaltıcı 0.5×</option>
+            <option value="custom">Başka bir çarpan</option>
+          </select>
+        </label>
+        <label class="stats-field" data-fov-row="factor" hidden>
+          <span class="stats-label">Çarpan (×)</span>
+          <input type="number" class="form-input" min="0.2" max="10" step="0.01" value="1.5" data-fov-in="factor">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Göz merceği ya da kamera</legend>
+      <div class="stats-source" role="group" aria-label="Gözlem aracı">
+        <button type="button" class="stats-tab active" data-fov-mode="eyepiece" aria-pressed="true">Göz merceği</button>
+        <button type="button" class="stats-tab" data-fov-mode="camera" aria-pressed="false">Kamera</button>
+      </div>
+
+      <div data-fov-panel="eyepiece">
+        <label class="stats-field">
+          <span class="stats-label">Göz merceği</span>
+          <select class="form-input" data-fov-preset="eyepiece"></select>
+        </label>
+        <div class="fov-pair">
+          <label class="stats-field">
+            <span class="stats-label">Odak uzunluğu (mm)</span>
+            <input type="number" class="form-input" min="1" max="60" step="0.1" value="25" data-fov-in="efl" data-fov-of="eyepiece">
+          </label>
+          <label class="stats-field">
+            <span class="stats-label">Görünür alan (°)</span>
+            <input type="number" class="form-input" min="20" max="120" step="1" value="52" data-fov-in="afov" data-fov-of="eyepiece">
+          </label>
+        </div>
+        <label class="stats-field">
+          <span class="stats-label">Alan diyaframı (mm, isteğe bağlı, daha doğru)</span>
+          <input type="number" class="form-input" min="0" max="60" step="0.1" placeholder="ör. 21,6" data-fov-in="stop">
+        </label>
+      </div>
+
+      <div data-fov-panel="camera" hidden>
+        <label class="stats-field">
+          <span class="stats-label">Kamera</span>
+          <select class="form-input" data-fov-preset="camera"></select>
+        </label>
+        <div class="fov-pair">
+          <label class="stats-field">
+            <span class="stats-label">Genişlik (piksel)</span>
+            <input type="number" class="form-input" min="16" max="20000" step="1" value="3008" data-fov-in="pw" data-fov-of="camera">
+          </label>
+          <label class="stats-field">
+            <span class="stats-label">Yükseklik (piksel)</span>
+            <input type="number" class="form-input" min="16" max="20000" step="1" value="3008" data-fov-in="ph" data-fov-of="camera">
+          </label>
+        </div>
+        <label class="stats-field">
+          <span class="stats-label">Piksel boyutu (µm)</span>
+          <input type="number" class="form-input" min="0.5" max="30" step="0.01" value="3.76" data-fov-in="px" data-fov-of="camera">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">Kamera açısı <output data-fov-out="rot"></output></span>
+          <input type="range" class="stats-range" min="-90" max="90" step="1" value="0" data-fov-in="rot">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>Gökyüzü</legend>
+      <label class="stats-field">
+        <span class="stats-label">Seeing (yıldız görüntüsünün boyutu) <output data-fov-out="seeing"></output></span>
+        <input type="range" class="stats-range" min="0.5" max="5" step="0.1" value="2" data-fov-in="seeing">
+      </label>
+      <label class="stats-check">
+        <input type="checkbox" data-fov-in="moon"> Ölçek için dolunayın çevresini göster
+      </label>
+    </fieldset>
+  </div>
+
+  <div class="fov-out">
+    <figure class="fov-figure">
+      <canvas class="fov-canvas" role="img" data-fov-canvas></canvas>
+      <figcaption class="fov-caption" data-fov-caption></figcaption>
+    </figure>
+    <p class="fov-warn" data-fov-warn hidden></p>
+    <dl class="stats-kv-grid fov-results" data-fov-results></dl>
+    <ul class="stats-notes" data-fov-notes></ul>
+  </div>
+</section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 Cihan Tuğrul Tezcan</p>
+      <a href="/gizlilik/">Gizlilik</a>
+    </div>
+  </footer>
+
+  <script src="/assets/js/script.js?v=2026121210"></script>
+  <script src="/assets/js/fov.js?v=2026121210"></script>
+
+</body>
+
+</html>

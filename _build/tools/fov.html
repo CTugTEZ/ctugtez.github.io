@@ -1,0 +1,151 @@
+<!--tool
+{
+  "slug": "fov",
+  "order": 5,
+  "title": ["Field of view calculator", "Görüş alanı hesaplayıcı"],
+  "summary": ["See how the Sun, the Moon, the planets and every Messier object will look through your telescope, with an eyepiece or a camera.",
+              "Güneş, Ay, gezegenler ve tüm Messier cisimlerinin teleskobunuzla, göz merceği ya da kamerayla nasıl görüneceğini görün."],
+  "intro": ["Pick a target, enter your telescope and choose an eyepiece or a camera, with a Barlow or a reducer if you use one. The view, the magnification or image scale and the true field update as you type.",
+            "Bir hedef seçin, teleskobunuzu girin ve göz merceği ya da kamera seçin; kullanıyorsanız Barlow ya da odak kısaltıcı da ekleyin. Görüntü, büyütme ya da görüntü ölçeği ve gerçek görüş alanı siz yazdıkça güncellenir."],
+  "scripts": ["fov.js"]
+}
+-->
+<section class="fov" data-fov>
+  <div class="fov-controls">
+
+    <fieldset class="fov-group">
+      <legend>{{Target||Hedef}}</legend>
+      <label class="stats-field">
+        <span class="stats-label">{{Object||Gök cismi}}</span>
+        <select class="form-input" data-fov-object></select>
+      </label>
+      <p class="fov-info" data-fov-info></p>
+      <label class="stats-field" data-fov-row="size" hidden>
+        <span class="stats-label">{{Apparent diameter||Görünür çap}} <output data-fov-out="size"></output></span>
+        <input type="range" class="stats-range" min="0" max="1000" step="1" value="500" data-fov-in="size">
+      </label>
+      <label class="stats-field" data-fov-row="phase" hidden>
+        <span class="stats-label">{{Phase||Evre}} <output data-fov-out="phase"></output></span>
+        <input type="range" class="stats-range" min="0" max="360" step="1" value="120" data-fov-in="phase">
+      </label>
+      <label class="stats-field" data-fov-row="tilt" hidden>
+        <span class="stats-label">{{Ring tilt||Halka eğikliği}} <output data-fov-out="tilt"></output></span>
+        <input type="range" class="stats-range" min="0" max="27" step="0.5" value="15" data-fov-in="tilt">
+      </label>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Telescope||Teleskop}}</legend>
+      <label class="stats-field">
+        <span class="stats-label">{{Model||Model}}</span>
+        <select class="form-input" data-fov-preset="scope"></select>
+      </label>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">{{Focal length (mm)||Odak uzunluğu (mm)}}</span>
+          <input type="number" class="form-input" min="50" max="50000" step="1" value="1200" data-fov-in="fl" data-fov-of="scope">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">{{Aperture (mm)||Açıklık çapı (mm)}}</span>
+          <input type="number" class="form-input" min="10" max="10000" step="1" value="200" data-fov-in="ap" data-fov-of="scope">
+        </label>
+      </div>
+      <div class="fov-pair">
+        <label class="stats-field">
+          <span class="stats-label">{{Barlow or reducer||Barlow ya da odak kısaltıcı}}</span>
+          <select class="form-input" data-fov-in="barlow">
+            <option value="1">{{None||Yok}}</option>
+            <option value="1.5">Barlow 1.5×</option>
+            <option value="2">Barlow 2×</option>
+            <option value="2.5">Barlow 2.5×</option>
+            <option value="3">Barlow 3×</option>
+            <option value="5">Barlow 5×</option>
+            <option value="0.8">{{Reducer||Odak kısaltıcı}} 0.8×</option>
+            <option value="0.63">{{Reducer||Odak kısaltıcı}} 0.63×</option>
+            <option value="0.5">{{Reducer||Odak kısaltıcı}} 0.5×</option>
+            <option value="custom">{{Other factor||Başka bir çarpan}}</option>
+          </select>
+        </label>
+        <label class="stats-field" data-fov-row="factor" hidden>
+          <span class="stats-label">{{Factor (×)||Çarpan (×)}}</span>
+          <input type="number" class="form-input" min="0.2" max="10" step="0.01" value="1.5" data-fov-in="factor">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Eyepiece or camera||Göz merceği ya da kamera}}</legend>
+      <div class="stats-source" role="group" aria-label="{{Observe with||Gözlem aracı}}">
+        <button type="button" class="stats-tab active" data-fov-mode="eyepiece" aria-pressed="true">{{Eyepiece||Göz merceği}}</button>
+        <button type="button" class="stats-tab" data-fov-mode="camera" aria-pressed="false">{{Camera||Kamera}}</button>
+      </div>
+
+      <div data-fov-panel="eyepiece">
+        <label class="stats-field">
+          <span class="stats-label">{{Eyepiece||Göz merceği}}</span>
+          <select class="form-input" data-fov-preset="eyepiece"></select>
+        </label>
+        <div class="fov-pair">
+          <label class="stats-field">
+            <span class="stats-label">{{Focal length (mm)||Odak uzunluğu (mm)}}</span>
+            <input type="number" class="form-input" min="1" max="60" step="0.1" value="25" data-fov-in="efl" data-fov-of="eyepiece">
+          </label>
+          <label class="stats-field">
+            <span class="stats-label">{{Apparent field (°)||Görünür alan (°)}}</span>
+            <input type="number" class="form-input" min="20" max="120" step="1" value="52" data-fov-in="afov" data-fov-of="eyepiece">
+          </label>
+        </div>
+        <label class="stats-field">
+          <span class="stats-label">{{Field stop (mm, optional, more accurate)||Alan diyaframı (mm, isteğe bağlı, daha doğru)}}</span>
+          <input type="number" class="form-input" min="0" max="60" step="0.1" placeholder="{{e.g. 21.6||ör. 21,6}}" data-fov-in="stop">
+        </label>
+      </div>
+
+      <div data-fov-panel="camera" hidden>
+        <label class="stats-field">
+          <span class="stats-label">{{Camera||Kamera}}</span>
+          <select class="form-input" data-fov-preset="camera"></select>
+        </label>
+        <div class="fov-pair">
+          <label class="stats-field">
+            <span class="stats-label">{{Width (pixels)||Genişlik (piksel)}}</span>
+            <input type="number" class="form-input" min="16" max="20000" step="1" value="3008" data-fov-in="pw" data-fov-of="camera">
+          </label>
+          <label class="stats-field">
+            <span class="stats-label">{{Height (pixels)||Yükseklik (piksel)}}</span>
+            <input type="number" class="form-input" min="16" max="20000" step="1" value="3008" data-fov-in="ph" data-fov-of="camera">
+          </label>
+        </div>
+        <label class="stats-field">
+          <span class="stats-label">{{Pixel size (µm)||Piksel boyutu (µm)}}</span>
+          <input type="number" class="form-input" min="0.5" max="30" step="0.01" value="3.76" data-fov-in="px" data-fov-of="camera">
+        </label>
+        <label class="stats-field">
+          <span class="stats-label">{{Camera rotation||Kamera açısı}} <output data-fov-out="rot"></output></span>
+          <input type="range" class="stats-range" min="-90" max="90" step="1" value="0" data-fov-in="rot">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="fov-group">
+      <legend>{{Sky||Gökyüzü}}</legend>
+      <label class="stats-field">
+        <span class="stats-label">{{Seeing (star image size)||Seeing (yıldız görüntüsünün boyutu)}} <output data-fov-out="seeing"></output></span>
+        <input type="range" class="stats-range" min="0.5" max="5" step="0.1" value="2" data-fov-in="seeing">
+      </label>
+      <label class="stats-check">
+        <input type="checkbox" data-fov-in="moon"> {{Show the full Moon’s outline for scale||Ölçek için dolunayın çevresini göster}}
+      </label>
+    </fieldset>
+  </div>
+
+  <div class="fov-out">
+    <figure class="fov-figure">
+      <canvas class="fov-canvas" role="img" data-fov-canvas></canvas>
+      <figcaption class="fov-caption" data-fov-caption></figcaption>
+    </figure>
+    <p class="fov-warn" data-fov-warn hidden></p>
+    <dl class="stats-kv-grid fov-results" data-fov-results></dl>
+    <ul class="stats-notes" data-fov-notes></ul>
+  </div>
+</section>
