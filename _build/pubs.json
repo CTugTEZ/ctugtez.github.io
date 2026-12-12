@@ -1,0 +1,202 @@
+[
+ {
+  "cat": "solar system",
+  "href": "https://doi.org/10.1051/0004-6361/202659913",
+  "year": "2026",
+  "venue": "Astronomy &amp; Astrophysics",
+  "title": "Time-domain photometry and activity evolution of interstellar comet 3I/ATLAS with BHTOM",
+  "text": "Seventy days of coordinated photometry from 16 telescopes trace the pre-perihelion brightness and dust activity of the interstellar comet 3I/ATLAS."
+ },
+ {
+  "cat": "turbulence &amp; ao|instrumentation &amp; software",
+  "href": "https://doi.org/10.1117/12.3104361",
+  "year": "2026",
+  "venue": "SPIE Software and Cyberinfrastructure for Astronomy IX",
+  "title": "Full robotic transformation of the DAG turbulence profiling station (DAG-TPS) for autonomous atmospheric monitoring",
+  "text": "Converts the DAG turbulence profiling station into a fully robotic system for autonomous, continuous monitoring of atmospheric conditions."
+ },
+ {
+  "cat": "turbulence &amp; ao",
+  "href": "https://doi.org/10.1117/12.3105267",
+  "year": "2026",
+  "venue": "SPIE Adaptive Optics Systems X",
+  "title": "Sky coverage statistics for DAG400 Telescope: natural guide star availability",
+  "text": "Quantifies how often suitable natural guide stars are available across the sky for the adaptive optics of the 4 m DAG telescope."
+ },
+ {
+  "cat": "solar system",
+  "href": "https://arxiv.org/abs/2606.13353",
+  "year": "2026",
+  "venue": "arXiv preprint (GaiaMoons)",
+  "title": "Detection and characterisation of binary asteroid candidates through stellar occultations",
+  "text": "Uses stellar occultations observed by a large international network to test binary asteroid candidates identified in Gaia astrometry."
+ },
+ {
+  "cat": "exoplanets",
+  "href": "https://arxiv.org/abs/2602.01446",
+  "year": "2026",
+  "venue": "arXiv preprint",
+  "title": "Chasing the Tides: Searching for orbital decay signatures in transit timing data and tidal models for 20 hot Jupiters",
+  "text": "Combines transit timing of 20 hot Jupiters with tidal models, finding changing orbital periods only for WASP-12 b, TrES-1 b and WASP-121 b."
+ },
+ {
+  "cat": "turbulence &amp; ao|instrumentation &amp; software",
+  "href": "https://doi.org/10.55064/tjaa.1635363",
+  "year": "2025",
+  "venue": "Turkish Journal of Astronomy and Astrophysics",
+  "title": "Atmosferik Türbülans Gözlemleri Yazılımı: ATLAS",
+  "text": "Presents ATLAS, the software that automates turbulence observations at the DAG site as part of the observatory control system."
+ },
+ {
+  "cat": "exoplanets",
+  "href": "https://doi.org/10.1093/mnras/stae854",
+  "year": "2024",
+  "venue": "Monthly Notices of the Royal Astronomical Society",
+  "title": "Looking for timing variations in the transits of 16 exoplanets",
+  "text": "Updates the ephemerides of 16 transiting planets and reports evidence of orbital decay in XO-2 b."
+ },
+ {
+  "cat": "exoplanets|binary stars",
+  "href": "https://doi.org/10.55064/tjaa.1202812",
+  "year": "2023",
+  "venue": "Turkish Journal of Astronomy and Astrophysics",
+  "title": "Zamanlama Yöntemiyle Ötegezegen Keşfi",
+  "text": "Summarises a long-term programme of transit and eclipse timing observations from five Turkish observatories, with TrES-5 as a case study."
+ },
+ {
+  "cat": "exoplanets",
+  "href": "https://doi.org/10.1093/mnras/stad248",
+  "year": "2023",
+  "venue": "Monthly Notices of the Royal Astronomical Society",
+  "title": "Transit timing variation analysis of the low-mass brown dwarf KELT-1 b",
+  "text": "Searches for orbital period changes in KELT-1 b, one of the best candidates for detecting orbital decay."
+ },
+ {
+  "cat": "exoplanets",
+  "href": "https://doi.org/10.1093/mnras/stac592",
+  "year": "2022",
+  "venue": "Monthly Notices of the Royal Astronomical Society",
+  "title": "Homogeneous transit timing analyses of 10 exoplanet systems",
+  "text": "Homogeneously re-measures the transit times of 10 exoplanets, refining their ephemerides and constraining tidal decay."
+ },
+ {
+  "cat": "instrumentation &amp; software",
+  "href": "https://dergipark.org.tr/en/download/article-file/2421696",
+  "year": "2021",
+  "venue": "DergiPark",
+  "title": "Photometric Observations of Sky Objects With ATA50 Telescope",
+  "text": "Describes photometric observations with the 50 cm ATA50 telescope at Atatürk University, Erzurum."
+ },
+ {
+  "cat": "instrumentation &amp; software",
+  "href": "https://www.acarindex.com/pdfler/acarindex-12f0e565a043e16b1cfa2eb6179891ae.pdf",
+  "year": "2021",
+  "venue": "AcarIndex",
+  "title": "Developing a Monitor System for Environmental Conditions",
+  "text": "Develops an automated system that records and analyses environmental and meteorological conditions."
+ },
+ {
+  "cat": "turbulence &amp; ao",
+  "href": "https://dergipark.org.tr/en/pub/tjaa/issue/53875/829280",
+  "year": "2020",
+  "venue": "Turkish Journal of Astronomy and Astrophysics",
+  "title": "Sky Coverage for Active Optics of DAG with GAIA DR2",
+  "text": "Uses Gaia DR2 to estimate the sky coverage of guide stars available to the active optics of the DAG telescope."
+ },
+ {
+  "cat": "instrumentation &amp; software",
+  "href": "https://ui.adsabs.harvard.edu/abs/2020ASPC..527..423T/abstract",
+  "year": "2020",
+  "venue": "ASP Conference Series (ADASS XXIX)",
+  "title": "DAG-OPT: Observation Proposal Tool",
+  "text": "Introduces the observation proposal tool developed for the 4 m DAG telescope."
+ },
+ {
+  "cat": "turbulence &amp; ao|instrumentation &amp; software",
+  "href": "https://doi.org/10.1117/12.2313500",
+  "year": "2018",
+  "venue": "Proceedings of SPIE",
+  "title": "DAG-TGI: turbulence generator instrument for DAG (Eastern Anatolia Observatory)",
+  "text": "Designs a laboratory turbulence generator that emulates DAG site conditions to test focal-plane and adaptive optics instruments."
+ },
+ {
+  "cat": "turbulence &amp; ao",
+  "href": "https://doi.org/10.1117/12.2313420",
+  "year": "2018",
+  "venue": "Proceedings of SPIE",
+  "title": "DAG-MAM: Meteorological and Astronomical Data Monitoring for DAG (Eastern Anatolia Observatory)",
+  "text": "Presents the meteorological and seeing monitoring network operated at the DAG site since 2012."
+ },
+ {
+  "cat": "turbulence &amp; ao|instrumentation &amp; software",
+  "href": "https://www.academia.edu/download/102903959/480606847.pdf",
+  "year": "2017",
+  "venue": "Project report",
+  "title": "Meteoroloji Destekli Astronomik Görüş Ölçümü İçin Otomatik İstasyon Tasarımı ve Prototip Yapımı",
+  "text": "Designs, builds and tests an automated station measuring meteorology, seeing, cloud cover and sky brightness."
+ },
+ {
+  "cat": "binary stars",
+  "href": "https://doi.org/10.22444/IBVS.6209",
+  "year": "2017",
+  "venue": "Information Bulletin on Variable Stars",
+  "title": "Times of Minima of Some Eclipsing Binary Stars",
+  "text": "Reports new times of minimum light for a set of eclipsing binary stars."
+ },
+ {
+  "cat": "solar system",
+  "href": "https://doi.org/10.1016/j.pss.2015.10.006",
+  "year": "2015",
+  "venue": "Planetary and Space Science",
+  "title": "Results from the worldwide coma morphology campaign for comet ISON (C/2012 S1)",
+  "text": "Presents results of a global professional–amateur campaign imaging the coma of comet ISON."
+ },
+ {
+  "cat": "binary stars|instrumentation &amp; software",
+  "href": "https://ui.adsabs.harvard.edu/link_gateway/2015ASPC..496..290T/PUB_HTML",
+  "year": "2015",
+  "venue": "ASP Conference Series 496",
+  "title": "A GUI for Analyzing the Period Changes of Eclipsing Binary Stars: ANGORA",
+  "text": "Describes ANGORA, a Python tool for modelling the orbital period variations (O−C) of eclipsing binaries."
+ },
+ {
+  "cat": "binary stars|exoplanets",
+  "href": "https://elibrary.ru/item.asp?id=23996248",
+  "year": "2015",
+  "venue": "Information Bulletin on Variable Stars",
+  "title": "Times of minima of eclipsing binaries and mid-transit times of transiting exoplanets",
+  "text": "Reports new eclipse minima of binary stars and mid-transit times of transiting exoplanets."
+ },
+ {
+  "cat": "binary stars|exoplanets",
+  "href": "https://ui.adsabs.harvard.edu/link_gateway/2014IBVS.6125....1B/PUB_PDF",
+  "year": "2014",
+  "venue": "Information Bulletin on Variable Stars",
+  "title": "Times of minima of eclipsing binaries and mid-transit times of transiting exoplanets",
+  "text": "Reports new eclipse minima of binary stars and mid-transit times of transiting exoplanets."
+ },
+ {
+  "cat": "binary stars",
+  "href": "https://doi.org/10.1515/astro-2017-0177",
+  "year": "2014",
+  "venue": "Baltic Astronomy",
+  "title": "A Tale on Two Close Binaries in Pegasus",
+  "text": "Analyses light and radial-velocity curves of two contact binaries in Pegasus with the Wilson–Devinney code."
+ },
+ {
+  "cat": "exoplanets",
+  "href": "https://www.ta3.sk/caosp/Eedition/FullTexts/vol43no3/pp402-407.pdf",
+  "year": "2014",
+  "venue": "Contributions of the Astronomical Observatory Skalnaté Pleso",
+  "title": "High precision defocused observations of planetary transits",
+  "text": "Shows how defocused photometry yields the high-precision transit light curves needed to measure planetary properties."
+ },
+ {
+  "cat": "binary stars|exoplanets",
+  "href": "https://doi.org/10.1002/asna.201211722",
+  "year": "2012",
+  "venue": "Astronomische Nachrichten",
+  "title": "The Dwarf project: Eclipsing binaries – precise clocks to discover exoplanets",
+  "text": "Introduces a network campaign that times low-mass eclipsing binaries to search for circumbinary planets."
+ }
+]
