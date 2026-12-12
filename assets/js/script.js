@@ -114,3 +114,31 @@ document.querySelectorAll('[data-lang-link]').forEach(function (a) {
   window.addEventListener('hashchange', function () { openFor(location.hash); });
   openFor(location.hash);
 })();
+
+
+/* ------------------------------------------------------------ copy buttons (short bio) */
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  const label = btn.textContent;
+  btn.addEventListener('click', function () {
+    const el = document.querySelector(btn.dataset.copy);
+    if (!el) return;
+    const text = el.textContent.replace(/\s+/g, ' ').trim();
+    const done = function () {
+      btn.textContent = btn.dataset.copied;
+      setTimeout(function () { btn.textContent = label; }, 2000);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, select);
+    } else {
+      select();
+    }
+    // fallback: select the text so the visitor can copy it by hand
+    function select() {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    }
+  });
+});

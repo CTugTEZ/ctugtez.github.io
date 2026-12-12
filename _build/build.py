@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121204'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121205'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -331,6 +331,31 @@ def main_page(lang):
                 </div>
               </dl>
             </div>
+          </div>
+
+          <div class="wrap row subhead">
+            <h3 class="gutter" id="bio-h">{T('Short bio', 'Kısa tanıtım')}</h3>
+            <div class="body">
+              <p class="section-note">{T('A third-person text for programmes, introductions and press. Feel free to copy it.',
+                                         'Programlar, tanıtımlar ve basın için üçüncü ağızdan bir metin. Dilediğiniz gibi kullanabilirsiniz.')}</p>
+              <div class="bio">
+                <p class="bio-text" id="bio-text">{T(
+                  "Cihan Tuğrul Tezcan, PhD, is an observational astronomer at Kandilli Observatory, Boğaziçi University, Istanbul, "
+                  "and Vice President of the Turkish Astronomical Society (TAD). Working in precise time-domain photometry, Dr. Tezcan "
+                  "times exoplanet transits and binary-star eclipses to detect slowly changing orbits. Earlier work at the Eastern Anatolia "
+                  "Observatory (DAG) included designing and operating its turbulence profiling station and taking part in the commissioning "
+                  "of the 4 m DAG telescope. Dr. Tezcan holds a PhD in astronomy and astrophysics from Atatürk University (2024) and leads "
+                  "the modernisation of Kandilli Observatory’s instruments.",
+                  "Dr. Cihan Tuğrul Tezcan, Boğaziçi Üniversitesi Kandilli Rasathanesi’nde gözlemsel astronom ve Türk Astronomi Derneği (TAD) "
+                  "başkan yardımcısıdır. Duyarlı zaman-alanı fotometrisi üzerine çalışan Tezcan, yavaşça değişen yörüngeleri saptamak için "
+                  "ötegezegen geçişlerini ve çift yıldız tutulmalarını zamanlamaktadır. Doğu Anadolu Gözlemevi’nde (DAG) türbülans profil "
+                  "istasyonunu tasarlayıp işletmiş, 4 m DAG teleskobunun devreye alınmasında görev almıştır. Doktorasını 2024’te Atatürk "
+                  "Üniversitesi’nde astronomi ve astrofizik alanında tamamlayan Tezcan, bugün Kandilli Rasathanesi’nin aletlerinin "
+                  "modernizasyonunu yürütmektedir.")}</p>
+                <button type="button" class="chip copy-btn" data-copy="#bio-text"
+                        data-copied="{T('Copied', 'Kopyalandı')}">{T('Copy text', 'Metni kopyala')}</button>
+              </div>
+            </div>
           </div>'''
 
     publications = f'''          <div class="wrap row">
@@ -496,7 +521,7 @@ def main_page(lang):
       {LIGHTCURVE}
     </section>
 {fold(pg, 'research', T('Research', 'Araştırma'),
-      T('Exoplanet timing, atmospheric turbulence and observatory instrumentation', 'Ötegezegen zamanlaması, atmosferik türbülans ve gözlemevi aletleri'), research)}
+      T('Exoplanet timing, atmospheric turbulence, instrumentation and a short bio', 'Ötegezegen zamanlaması, atmosferik türbülans, aletler ve kısa tanıtım'), research)}
 {fold(pg, 'publications', T('Publications', 'Yayınlar'),
       T(f'{n} selected papers, {years[0]}–{years[-1]}', f'{n} seçilmiş yayın, {years[0]}–{years[-1]}'), publications)}
 {fold(pg, 'experience', T('Experience', 'Deneyim'),
