@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121208'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121209'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -408,7 +408,7 @@ def main_page(lang):
                                          'Programlar, tanıtımlar ve basın için üçüncü ağızdan bir metin. Dilediğiniz gibi kullanabilirsiniz.')}</p>
               <div class="bio">
                 <p class="bio-text" id="bio-text">{T(
-                  "Cihan Tuğrul Tezcan, PhD, is an observational astronomer at Kandilli Observatory, Boğaziçi University, Istanbul, "
+                  "Cihan Tuğrul Tezcan is an observational astronomer at Kandilli Observatory, Boğaziçi University, Istanbul, "
                   "and Vice President of the Turkish Astronomical Society (TAD). Working in precise time-domain photometry, Dr. Tezcan "
                   "times exoplanet transits and binary-star eclipses to detect slowly changing orbits. Earlier work at the Eastern Anatolia "
                   "Observatory (DAG) included designing and operating its turbulence profiling station and taking part in the commissioning "
@@ -557,7 +557,7 @@ def main_page(lang):
           </div>'''
 
     ntools = len(TOOLS)
-    page = pg.head(T('Cihan Tuğrul Tezcan, PhD — Observational Astronomer', 'Dr. Cihan Tuğrul Tezcan — Gözlemsel Astronom'),
+    page = pg.head(T('Cihan Tuğrul Tezcan — Observational Astronomer', 'Cihan Tuğrul Tezcan — Gözlemsel Astronom'),
                    T('Observational astronomer at Kandilli Observatory, Boğaziçi University. Exoplanet transit timing, atmospheric turbulence, adaptive optics and observatory instrumentation.',
                      'Boğaziçi Üniversitesi Kandilli Rasathanesi’nde gözlemsel astronom. Ötegezegen geçiş zamanlaması, atmosferik türbülans, uyarlanır optik ve gözlemevi aletleri.'))
     page += pg.topbar()
