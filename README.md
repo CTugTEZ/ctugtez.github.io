@@ -49,3 +49,6 @@ Other files: `assets/css/site.css`, `assets/js/` (`script.js` filters/form/langu
 statistics tool), `gizlilik/` (privacy policy).
 
 Originally started from the vCard template by codewithsadee (see `LICENSE`); the current design is a custom rewrite.
+
+`LICENSE` (MIT) covers only that original template code. The texts, tools and other original content are by
+Cihan Tuğrul Tezcan and may be used only with attribution; see “Use of content and citation” on https://ctugtez.github.io/gizlilik/.
