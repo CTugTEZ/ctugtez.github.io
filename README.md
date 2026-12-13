@@ -50,5 +50,6 @@ statistics tool), `gizlilik/` (privacy policy).
 
 Originally started from the vCard template by codewithsadee (see `LICENSE`); the current design is a custom rewrite.
 
-`LICENSE` (MIT) covers only that original template code. The texts, tools and other original content are by
-Cihan Tuğrul Tezcan and may be used only with attribution; see “Use of content and citation” on https://ctugtez.github.io/gizlilik/.
+`LICENSE` (MIT) covers only that original template code. The texts, tools and other original content are
+© 2026 Cihan Tuğrul Tezcan and licensed under CC BY-NC 4.0 (see `LICENSE-CONTENT.md` and
+https://ctugtez.github.io/gizlilik/#citation).

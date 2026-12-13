@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121316'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121317'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -263,8 +263,8 @@ class Page:
         return f'''
   <footer class="footer">
     <div class="wrap footer-inner">
-      <p>© 2026 Cihan Tuğrul Tezcan</p>
-      <a href="/gizlilik/">{T('Privacy', 'Gizlilik')}</a>
+      <p>© 2026 Cihan Tuğrul Tezcan · <a href="{T('https://creativecommons.org/licenses/by-nc/4.0/', 'https://creativecommons.org/licenses/by-nc/4.0/deed.tr')}" rel="license noopener">CC BY-NC 4.0</a></p>
+      <a href="/gizlilik/">{T('Privacy &amp; terms', 'Gizlilik ve koşullar')}</a>
     </div>
   </footer>
 
