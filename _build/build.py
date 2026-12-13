@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121213'                      # bump after changing CSS/JS so browsers refetch
+V = '2026121316'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -254,7 +254,8 @@ class Page:
 
     def footer(self, scripts=(), ionicons=False):
         T = self.T
-        tags = [f'  <script src="/assets/js/script.js?v={V}"></script>']
+        tags = [f'  <script src="/assets/js/ziyaret.js?v={V}"></script>',
+                f'  <script src="/assets/js/script.js?v={V}"></script>']
         tags += [f'  <script src="/assets/js/{s}?v={V}"></script>' for s in scripts]
         if ionicons:
             tags += ['  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>',

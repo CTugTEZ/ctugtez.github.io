@@ -291,11 +291,12 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     $$('[data-fov-panel]').forEach(function (p) { p.hidden = p.dataset.fovPanel !== m; });
-    if (!quiet) update();
+    if (!quiet) { update(); if (window.ziyaretIsaret) window.ziyaretIsaret('fov.mod.' + m); }
   }
   $$('[data-fov-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.fovMode); }); });
 
   el.object.addEventListener('change', function () {
+    if (window.ziyaretIsaret) window.ziyaretIsaret('fov.nesne.' + el.object.value);
     const o = OBJECTS[el.object.value];
     if (o.kind === 'solar') setSizeSlider(o);
     update();

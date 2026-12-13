@@ -257,6 +257,11 @@
         lastData = json.data || body.data;
         lastName = name;
         el.download.disabled = false;
+        if (window.ziyaretOlay) {
+          window.ziyaretOlay('stats.analiz');
+          window.ziyaretIsaret('stats.kaynak.' + source);
+          if (body.generate) window.ziyaretIsaret('stats.dagilim.' + body.generate.distribution);
+        }
         await render(json);
         setStatus('');
       } else if (res.status === 429) {
@@ -472,6 +477,7 @@
   /* ------------------------------------------------------------ CSV */
 
   function downloadCsv() {
+    if (window.ziyaretOlay) window.ziyaretOlay('stats.csv');
     if (!lastData) return;
     const lines = ['index,value'];
     for (let i = 0; i < lastData.length; i++) lines.push((i + 1) + ',' + lastData[i]);

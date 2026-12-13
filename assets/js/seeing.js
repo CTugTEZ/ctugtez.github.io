@@ -323,7 +323,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     row.keep.hidden = m !== 'lucky';
-    if (!quiet) changed('run');
+    if (!quiet) { changed('run'); if (window.ziyaretIsaret) window.ziyaretIsaret('seeing.mod.' + m); }
   }
   $$('[data-see-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.seeMode); }); });
 
@@ -1276,6 +1276,7 @@
   $$('[data-see-act]').forEach(function (b) {
     b.addEventListener('click', function () {
       const a = b.dataset.seeAct;
+      if (window.ziyaretOlay) window.ziyaretOlay('seeing.' + a);
       if (a === 'pause') {
         paused = !paused;
         b.setAttribute('aria-pressed', paused ? 'true' : 'false');
