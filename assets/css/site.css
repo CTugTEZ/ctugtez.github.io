@@ -482,6 +482,11 @@ ion-icon { font-size: 1.1em; }
 .members-form .form-btn { justify-self: start; }
 .members-check { display: flex; gap: .5rem; align-items: center; font-size: var(--t-s); color: var(--graphite); }
 .members-msg { color: var(--halpha); font-family: var(--sans); font-weight: 500; }
+.members-msg-ok { color: var(--ink); }
+.members-pw { background: var(--paper); border-bottom: 1px solid var(--rule); padding-block: 1.5rem; }
+.members-pw-title { font-family: var(--sans); font-size: var(--t-m, 1.1rem); font-weight: 600; margin: 0; }
+.members-pw-actions { display: flex; gap: 1rem; align-items: baseline; }
+.members-pw-suggest { font-family: var(--mono, monospace); font-size: var(--t-s); background: var(--plate, #fff); padding: .5rem .7rem; border: 1px solid var(--rule); overflow-wrap: anywhere; }
 .members-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: var(--t-s); margin-bottom: 1.5rem; }
 .members-table th, .members-table td { padding: .4rem .6rem .4rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .members-table thead th { color: var(--graphite); font-weight: 600; }

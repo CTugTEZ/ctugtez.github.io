@@ -200,6 +200,122 @@
 
   bar.querySelector('[data-members-logout]').addEventListener('click', signOut);
 
+  // ---------------------------------------------------------------- change password
+  // The browser checks the current password, derives the new key and encrypts the request to the
+  // site builder's public key (vault.json "pk"); the observing server only relays it. See members.py.
+  var pwBox = $('[data-members-pw]'), pwForm = $('[data-members-pwform]'), pwMsg = $('[data-members-pwmsg]');
+  var pwBtn = bar.querySelector('[data-members-pwbtn]'), pwSubmit = $('[data-members-pwsubmit]'), pwPoll = null;
+  var ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+  function b64(buf) {
+    var a = new Uint8Array(buf), t = '';
+    for (var i = 0; i < a.length; i++) t += String.fromCharCode(a[i]);
+    return btoa(t);
+  }
+  function norm(pw) { return pw.replace(/[\s-]/g, '').toLowerCase(); }
+  function kek(pw, salt, iter) {
+    return crypto.subtle.importKey('raw', enc.encode(norm(pw)), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, k, 256);
+    });
+  }
+  function pwSay(text, ok) {
+    pwMsg.textContent = text || '';
+    pwMsg.hidden = !text;
+    pwMsg.classList.toggle('members-msg-ok', !!ok);
+  }
+  function pwToggle(open) {
+    pwBox.hidden = !open;
+    pwBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { var s = load(); pwForm.username.value = s ? s.u : ''; pwForm.current.focus(); }
+    else { pwForm.reset(); pwSay(''); $('[data-members-pwshow]').hidden = true; }
+  }
+  pwBtn.addEventListener('click', function () { pwToggle(pwBox.hidden); });
+  $('[data-members-pwcancel]').addEventListener('click', function () { pwToggle(false); });
+  $('[data-members-pwsuggest]').addEventListener('click', function () {
+    var r = new Uint32Array(20), t = '';
+    crypto.getRandomValues(r);
+    for (var i = 0; i < 20; i++) t += (i && i % 4 === 0 ? '-' : '') + ALPHABET[r[i] % ALPHABET.length];   // ~99 bits
+    pwForm.new1.value = pwForm.new2.value = t;
+    var show = $('[data-members-pwshow]');
+    show.textContent = T('Suggested: ', 'Önerilen: ') + t + T('  (save it in your password manager before you continue)', '  (devam etmeden önce şifre yöneticinize kaydedin)');
+    show.hidden = false;
+  });
+
+  function pwBekle(renew, n) {
+    clearTimeout(pwPoll);
+    if (n > 60) return pwSay(T('The change is still waiting to be published. Check again in a few minutes; until then use your old password.',
+                               'Değişiklik hâlâ yayımlanmayı bekliyor. Birkaç dakika sonra yeniden bakın; o zamana kadar eski şifrenizi kullanın.'));
+    pwPoll = setTimeout(function () {
+      window.ctMembers.api('/api/sifre').then(function (r) {
+        if (!r || r.durum === 'beklemede') return pwBekle(renew, n + 1);
+        if (r.durum === 'uygulandi') return pwBitti(r.yenilendi);
+        pwSubmit.disabled = false;
+        pwSay(r.neden === 'mevcut şifre yanlış' ? T('The current password is wrong.', 'Mevcut şifre hatalı.')
+                                                : T('The change was refused. Sign out, sign in again and retry.', 'Değişiklik reddedildi. Çıkış yapıp yeniden girin ve tekrar deneyin.'));
+      }, function (e) {
+        if (e.status === 401 && renew) return pwBitti(true);      // the server key was renewed: the change went through
+        pwBekle(renew, n + 1);
+      });
+    }, 4000);
+  }
+  function pwBitti(renewed) {
+    pwForm.reset();
+    $('[data-members-pwshow]').hidden = true;
+    pwSubmit.disabled = false;
+    pwSay(T('Your password has been changed. The site needs a minute or two to publish it; sign in with the new password from now on.',
+            'Şifreniz değişti. Sitenin yayımlaması bir iki dakika sürer; bundan sonra yeni şifrenizle girin.') +
+          (renewed ? T(' Other devices have been signed out of the observing tools; this one will ask you to sign in again.',
+                       ' Diğer cihazlarınız gözlem araçlarından çıkarıldı; bu cihaz da yeniden giriş isteyecek.') : ''), true);
+    if (renewed) setTimeout(function () { clear(); showLogin(T('Your password was changed. Sign in with the new one (it may take a minute or two to work).',
+                                                          'Şifreniz değişti. Yenisiyle giriş yapın (çalışması bir iki dakika sürebilir).')); pwToggle(false); }, 6000);
+  }
+
+  pwForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var s = load(), cur = pwForm.current.value, n1 = pwForm.new1.value, n2 = pwForm.new2.value;
+    if (!s) return signOut();
+    if (!cur || !n1) return pwSay(T('Fill in all three fields.', 'Üç alanı da doldurun.'));
+    if (norm(n1) !== norm(n2)) return pwSay(T('The two new passwords differ.', 'İki yeni şifre birbirini tutmuyor.'));
+    if (norm(n1).length < 12) return pwSay(T('The new password needs at least 12 characters (spaces and dashes not counted).', 'Yeni şifre en az 12 karakter olmalı (boşluk ve tire sayılmaz).'));
+    if (new Set(norm(n1)).size < 6) return pwSay(T('The new password is too repetitive.', 'Yeni şifre çok tekrarlı.'));
+    if (norm(n1) === norm(cur)) return pwSay(T('The new password is the same as the current one.', 'Yeni şifre mevcut şifreyle aynı.'));
+    if (norm(n1).indexOf(s.u.replace(/[^a-z0-9]/g, '')) >= 0) return pwSay(T('Do not put your user name in the password.', 'Kullanıcı adınızı şifreye koymayın.'));
+    pwSubmit.disabled = true;
+    pwSay(T('Checking…', 'Denetleniyor…'));
+    var id, entry, oldKek, renew = pwForm.renew.checked, salt = crypto.getRandomValues(new Uint8Array(16)), ITER = 600000;
+    Promise.all([uid(s.u), fetch('/members/vault.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('vault');
+      return r.json();
+    })]).then(function (r) {
+      id = r[0]; entry = r[1].users[id];
+      if (!entry || !r[1].pk) throw new Error('nopk');
+      return Promise.all([kek(cur, ub64(entry.s), entry.i), r[1].pk]);
+    }).then(function (r) {
+      oldKek = r[0];
+      return crypto.subtle.importKey('raw', oldKek, 'AES-GCM', false, ['decrypt']).then(function (k) {
+        return open(k, entry, 'vault:' + id).then(function () { return r[1]; }, function () { throw new Error('wrong'); });
+      });
+    }).then(function (pk) {
+      pwSay(T('Making the new key… (a few seconds)', 'Yeni anahtar hazırlanıyor… (birkaç saniye)'));
+      return Promise.all([kek(n1, salt, ITER),
+        crypto.subtle.importKey('spki', ub64(pk), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt'])]);
+    }).then(function (r) {
+      var body = JSON.stringify({ u: s.u, o: b64(oldKek), s: b64(salt), i: ITER, k: b64(r[0]), r: renew ? 1 : 0 });
+      return crypto.subtle.encrypt({ name: 'RSA-OAEP' }, r[1], enc.encode(body));
+    }).then(function (ct) {
+      return window.ctMembers.api('/api/sifre', { method: 'POST', body: { sifreli: b64(ct) } });
+    }).then(function () {
+      pwSay(T('Sent. Waiting for the site to publish it…', 'Gönderildi. Sitenin yayımlaması bekleniyor…'));
+      pwBekle(renew, 0);
+    }).catch(function (e) {
+      pwSubmit.disabled = false;
+      pwSay(e.message === 'wrong' ? T('The current password is wrong.', 'Mevcut şifre hatalı.')
+          : e.message === 'nopk' ? T('Password changes are not available yet. Ask Dr. Tezcan.', 'Şifre değiştirme henüz kullanılamıyor. Dr. Tezcan’a sorun.')
+          : e.message === 'vault' ? T('The members data could not be loaded. Try again.', 'Ekip alanı verisi yüklenemedi. Yeniden deneyin.')
+          : e.message);
+    });
+  });
+
   // ---------------------------------------------------------------- sign in
   function fail(text) {
     msg.textContent = text;

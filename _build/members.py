@@ -36,8 +36,18 @@ usage (run from anywhere; every change rebuilds the site):
   python3 _build/members.py rotate [GROUP ...]          new keys for groups (default: all shared groups)
   python3 _build/members.py list
   python3 _build/members.py publish                     commit and push members/ (site repo)
+  python3 _build/members.py apply                       apply password changes people asked for (systemd runs it)
+
+Changing one's own password (signed in, "Change password" in the members bar)
+  The browser checks the current password against the person's vault entry, derives the new
+  key (PBKDF2, new salt) and encrypts {user, current key, new salt, new key} with RSA-OAEP to
+  the public key in vault.json ("pk"). The observing server only stores that ciphertext in
+  REQUESTS (it cannot read it) and reports the outcome. "apply" (gozlem-sifre.path watches the
+  folder) decrypts it with sifre-anahtar.pem from the private folder, accepts it only if the
+  current key matches members.json, then rebuilds and publishes. A changed or replayed request
+  fails that check, so a compromised observing server cannot change anyone's password.
 """
-import base64, datetime, glob, hashlib, html, json, os, re, secrets, subprocess, sys
+import base64, datetime, glob, hashlib, hmac, html, json, os, re, secrets, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRIVATE = os.environ.get('CTT_PRIVATE', os.path.expanduser('~/repos/ctugtez-private'))
@@ -47,6 +57,8 @@ ITER = 600_000
 # the observing server (home server, Tailscale Funnel); every person gets a token for it
 API_URL = os.environ.get('CTT_API', 'https://ctt-macair.tailba04ff.ts.net/gozlem')
 API_USERS = os.environ.get('CTT_API_USERS', os.path.expanduser('~/apps/gozlem/veri/uyeler.json'))
+PW_KEY = os.path.join(PRIVATE, 'sifre-anahtar.pem')       # RSA private key for password-change requests
+REQUESTS = os.environ.get('CTT_PW_REQUESTS', os.path.expanduser('~/apps/gozlem/veri/sifre'))
 ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'      # no 0/o, 1/l/i
 GROUP_TITLES = {'team': ['Team', 'Ekip'], 'admin': ['Admin', 'Yönetim']}
 esc = html.escape
@@ -80,6 +92,24 @@ def derive(password, salt, rounds=ITER):
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
     return PBKDF2HMAC(hashes.SHA256(), 32, salt, rounds).derive(norm_password(password).encode())
+
+
+def pw_key():
+    """RSA-3072 key pair for password-change requests; made once, kept in the private folder."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    if not os.path.exists(PW_KEY):
+        k = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+        fd = os.open(PW_KEY, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    with open(PW_KEY, 'rb') as f:
+        return serialization.load_pem_private_key(f.read(), None)
+
+
+def pw_public():
+    from cryptography.hazmat.primitives import serialization
+    return b64(pw_key().public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo))
 
 
 def seal(key, data, aad):
@@ -195,7 +225,7 @@ def build(Page, V, bilingual, root):
     export_api_users(st)
 
     # vault: one sealed entry per person
-    vault = {'v': st['version'], 'users': {}}
+    vault = {'v': st['version'], 'pk': pw_public(), 'users': {}}
     for u, rec in sorted(st['users'].items()):
         payload = {'u': u, 'name': rec['name'], 'v': st['version'], 'api': {'url': API_URL, 'token': rec['api']},
                    'groups': {g: st['groups'][g]['key'] for g in user_groups(st, u)}}
@@ -268,7 +298,38 @@ def shell(Page, V, lang, path, slug, blobs):
       <div class="wrap members-bar-inner">
         <a href="{base}">{T('Members', 'Ekip alanı')}</a>
         <span class="members-who"><span data-members-name></span>
+          <button type="button" class="link-btn" data-members-pwbtn aria-expanded="false" aria-controls="members-pw">{T('Change password', 'Şifre değiştir')}</button>
           <button type="button" class="link-btn" data-members-logout>{T('Sign out', 'Çıkış yap')}</button></span>
+      </div>
+    </div>
+
+    <div class="members-pw" id="members-pw" data-members-pw hidden>
+      <div class="wrap row">
+        <div class="body">
+          <form class="form members-form" data-members-pwform novalidate>
+            <h2 class="members-pw-title">{T('Change your password', 'Şifrenizi değiştirin')}</h2>
+            <input type="text" name="username" autocomplete="username" hidden>
+            <label class="field"><span>{T('Current password', 'Mevcut şifre')}</span>
+              <input class="form-input" name="current" type="password" autocomplete="current-password" required></label>
+            <label class="field"><span>{T('New password', 'Yeni şifre')}</span>
+              <input class="form-input" name="new1" type="password" autocomplete="new-password" required></label>
+            <label class="field"><span>{T('New password again', 'Yeni şifre (tekrar)')}</span>
+              <input class="form-input" name="new2" type="password" autocomplete="new-password" required></label>
+            <p class="form-note">{T('At least 12 characters. Capitals, spaces and dashes are ignored, as when you sign in, so use a long password: four or more unrelated words, or a suggested one.',
+                                     'En az 12 karakter. Girişte olduğu gibi büyük harf, boşluk ve tire dikkate alınmaz; bu yüzden uzun bir şifre seçin: birbiriyle ilgisiz dört ya da daha fazla sözcük veya önerilen şifre.')}
+              <button type="button" class="link-btn" data-members-pwsuggest>{T('Suggest one', 'Şifre öner')}</button></p>
+            <p class="members-pw-suggest" data-members-pwshow hidden></p>
+            <label class="members-check"><input type="checkbox" name="renew" checked>
+              {T('Sign out my other devices from the observing tools', 'Diğer cihazlarımı gözlem araçlarından çıkar')}</label>
+            <p class="members-msg" data-members-pwmsg role="status" hidden></p>
+            <div class="members-pw-actions">
+              <button class="form-btn" type="submit" data-members-pwsubmit>{T('Change password', 'Şifreyi değiştir')}</button>
+              <button type="button" class="link-btn" data-members-pwcancel>{T('Cancel', 'Vazgeç')}</button>
+            </div>
+            <p class="form-note">{T('Your browser checks the current password, and the new one never leaves it: only a key made from it goes, encrypted, to the site’s builder, which publishes it within a few minutes. Until then the old password still works.',
+                                     'Tarayıcınız mevcut şifreyi doğrular; yeni şifre tarayıcıdan çıkmaz: yalnızca ondan türetilen bir anahtar şifrelenerek sitenin derleyicisine gider ve birkaç dakika içinde yayımlanır. O zamana kadar eski şifre de çalışır.')}</p>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -359,6 +420,49 @@ def set_password(rec, password):
     rec.update(salt=b64(salt), iter=ITER, kek=b64(derive(password, salt)))
 
 
+def apply_requests(st):
+    """Password changes asked for from the browser (see the module notes). Returns the users changed."""
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import padding
+    if not os.path.isdir(REQUESTS):
+        return []
+    key, done = pw_key(), []
+    for path in sorted(glob.glob(os.path.join(REQUESTS, '*.istek.json'))):
+        user = os.path.basename(path)[:-len('.istek.json')]
+        res = {'durum': 'reddedildi', 'zaman': int(time.time())}
+        try:
+            with open(path) as f:
+                w = json.load(f)
+            r = json.loads(key.decrypt(ub64(w['sifreli']), padding.OAEP(padding.MGF1(hashes.SHA256()), hashes.SHA256(), None)))
+            if not (r.get('u') == w.get('u') == user and user in st['users']):
+                raise ValueError('kullanıcı uyuşmuyor')
+            rec = st['users'][user]
+            if not hmac.compare_digest(ub64(r['o']), ub64(rec['kek'])):
+                res['neden'] = 'mevcut şifre yanlış'
+                raise ValueError(res['neden'])
+            salt, kek, it = ub64(r['s']), ub64(r['k']), int(r['i'])
+            if len(salt) != 16 or len(kek) != 32 or not ITER <= it <= 5_000_000 or kek == ub64(rec['kek']):
+                raise ValueError('geçersiz anahtar')
+            rec.update(salt=b64(salt), iter=it, kek=b64(kek), pw_changed=datetime.date.today().isoformat())
+            if r.get('r'):                 # sign out other devices from the observing server
+                rec['api'] = secrets.token_urlsafe(32)
+            res = {'durum': 'uygulandi', 'zaman': int(time.time()), 'yenilendi': bool(r.get('r'))}
+            done.append(user)
+        except Exception as e:             # noqa: BLE001 - every failure is reported to the person, not raised
+            res.setdefault('neden', 'istek açılamadı')
+            print(f'members: {user}: rejected ({e.__class__.__name__}: {e})')
+        tmp = os.path.join(REQUESTS, f'.{user}.sonuc.tmp')
+        with open(tmp, 'w') as f:
+            json.dump(res, f)
+        os.chmod(tmp, 0o600)
+        res_path = os.path.join(REQUESTS, f'{user}.sonuc.json')
+        if res['durum'] == 'uygulandi':    # reported only once it is published (below)
+            res_path += '.bekliyor'
+        os.replace(tmp, res_path)
+        os.remove(path)
+    return done
+
+
 def show_password(user, password):
     print(f'\n  user name : {user}\n  password  : {password}\n\n  Shown only once. Send it privately.\n')
 
@@ -387,6 +491,7 @@ def main(argv):
     a = sub.add_parser('addgroup'); a.add_argument('group')
     sub.add_parser('list')
     sub.add_parser('publish')
+    sub.add_parser('apply')
     args = ap.parse_args(argv)
 
     if args.cmd == 'init':
@@ -404,6 +509,22 @@ def main(argv):
             if not os.path.exists(p):
                 open(p, 'w').write(text)
         print(f'members: created {PRIVATE}')
+        return
+
+    if args.cmd == 'apply':
+        st = load_state()
+        done = apply_requests(st)
+        if done:
+            save_state(st)
+            subprocess.run(['git', '-C', PRIVATE, 'commit', '-q', '-m', 'Password changed: ' + ', '.join(done), 'members.json'], check=False)
+            rebuild()
+        waiting = glob.glob(os.path.join(REQUESTS, '*.sonuc.json.bekliyor'))
+        if waiting:                        # also retries an earlier run whose publish failed
+            main(['publish'])
+            for p in waiting:
+                os.replace(p, p[:-len('.bekliyor')])
+        if done:
+            print('members: password changed for', ', '.join(done))
         return
 
     if args.cmd == 'publish':
