@@ -534,6 +534,35 @@ ion-icon { font-size: 1.1em; }
 .gz-papers { display: grid; gap: .7rem; padding-left: 1.2rem; font-family: var(--sans); }
 .gz-papers li { list-style: decimal; }
 
+/* tek sayfa: şerit ve sekmeler */
+.gz-app { display: grid; gap: 1.25rem; min-width: 0; }
+.gz-app > * { min-width: 0; }
+.gz-ust { display: grid; grid-template-columns: minmax(12rem, 1fr) auto; gap: .75rem 1.25rem; align-items: end;
+  padding: 1rem 1.2rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); }
+.gz-tarih { display: flex; gap: .4rem; align-items: center; }
+.gz-tarih .form-input { width: auto; min-width: 9.5rem; }
+.gz-ozet { grid-column: 1 / -1; font-family: var(--sans); font-size: var(--t-s); color: var(--graphite); }
+.gz-ust .gz-msg { grid-column: 1 / -1; }
+.gz-sekmeler { display: flex; gap: .25rem 1.5rem; overflow-x: auto; border-bottom: 1px solid var(--rule); scrollbar-width: thin; }
+.gz-sekmeler a { flex: none; padding: .55rem 0 .6rem; font-family: var(--sans); font-weight: 500; color: var(--graphite); text-decoration: none;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.gz-sekmeler a:hover { color: var(--ink); }
+.gz-sekmeler a[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.gz-sekmeler a:focus-visible { outline: 2px solid var(--halpha); outline-offset: 2px; }
+.gz-rozet { display: inline-block; min-width: 1.35em; padding: 0 .35em; margin-left: .25rem; border-radius: 1em; background: var(--halpha); color: var(--paper);
+  font-size: var(--t-xs); font-weight: 600; text-align: center; line-height: 1.5; vertical-align: 1px; }
+.gz-rozet[hidden] { display: none; }
+.gz-intro { font-family: var(--serif); color: var(--graphite); max-width: 66ch; margin-bottom: 1.25rem; }
+[data-sekme] > .gz { gap: 1.25rem; }
+.gz-night-stats { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.2rem; font-family: var(--sans); }
+.gz-night-stats span:last-child:not(:first-child) { font-size: var(--t-xs); color: var(--graphite); }
+@media (max-width: 40em) {
+  .gz-ust { grid-template-columns: minmax(0, 1fr); padding: .9rem; }
+  .gz-tarih { flex-wrap: wrap; }
+  .gz-tarih .form-input { flex: 1 1 9rem; }
+}
+@media print { .gz-ust, .gz-sekmeler, .gz-intro { display: none !important; } }
+
 /* harita */
 .gz-map { height: clamp(18rem, 55vw, 30rem); border: 1px solid var(--rule); border-radius: var(--radius); z-index: 0; }
 .gz-map .leaflet-tile-pane { filter: grayscale(1) contrast(.85) brightness(1.06); }
