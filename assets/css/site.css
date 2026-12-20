@@ -537,7 +537,7 @@ ion-icon { font-size: 1.1em; }
 /* tek sayfa: şerit ve sekmeler */
 .gz-app { display: grid; gap: 1.25rem; min-width: 0; }
 .gz-app > * { min-width: 0; }
-.gz-ust { display: grid; grid-template-columns: minmax(12rem, 1fr) auto; gap: .75rem 1.25rem; align-items: end;
+.gz-ust { display: grid; grid-template-columns: minmax(12rem, 1.3fr) minmax(10rem, 1fr) auto; gap: .75rem 1.25rem; align-items: end;
   padding: 1rem 1.2rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); }
 .gz-tarih { display: flex; gap: .4rem; align-items: center; }
 .gz-tarih .form-input { width: auto; min-width: 9.5rem; }
@@ -556,6 +556,7 @@ ion-icon { font-size: 1.1em; }
 [data-sekme] > .gz { gap: 1.25rem; }
 .gz-night-stats { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem 1.2rem; font-family: var(--sans); }
 .gz-night-stats span:last-child:not(:first-child) { font-size: var(--t-xs); color: var(--graphite); }
+@media (max-width: 64em) { .gz-ust { grid-template-columns: 1fr 1fr; } .gz-ust-gece { grid-column: 1 / -1; } }
 @media (max-width: 40em) {
   .gz-ust { grid-template-columns: minmax(0, 1fr); padding: .9rem; }
   .gz-tarih { flex-wrap: wrap; }
@@ -573,6 +574,15 @@ ion-icon { font-size: 1.1em; }
 .gz-pin span { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--paper); }
 .gz-pin-dark span { background: var(--ink); }
 .gz-pin-bakim span, .gz-pin-planli span { border-color: var(--graphite); border-style: dashed; }
+.gz-pin-katalog span { border-width: 2px; border-color: #2F6FA8; background: rgba(255, 255, 255, .85); box-shadow: none; }
+.gz-pin-katalog.gz-pin-dark span { background: #2F6FA8; border-color: var(--paper); }
+.gz-key-ekip { background: var(--ink); border-radius: 50%; }
+.gz-key-katalog { background: #2F6FA8; border-radius: 50%; }
+.gz-ekip th .gz-ad { font-weight: 700; }
+.gz-ad { font-weight: 600; text-align: left; }
+.gz-tel-detail { gap: .75rem; }
+.gz-aletler { display: grid; gap: 1rem; margin-bottom: .75rem; }
+.gz-alet { border: 1px solid var(--rule); border-radius: var(--radius); padding: .9rem 1rem .4rem; background: var(--plate); }
 
 /* irtifa grafiği */
 .gz-grafik { position: relative; }
