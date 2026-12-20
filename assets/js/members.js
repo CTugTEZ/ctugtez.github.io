@@ -72,13 +72,25 @@
   }
 
   function run(container) {
-    // scripts inserted with innerHTML do not run; recreate them
-    container.querySelectorAll('script').forEach(function (old) {
+    // scripts inserted with innerHTML do not run; recreate them one by one, in order
+    // (an external script must finish loading before the next script runs)
+    var list = Array.prototype.slice.call(container.querySelectorAll('script'));
+    function next() {
+      var old = list.shift();
+      if (!old) return Promise.resolve();
       var s = document.createElement('script');
       for (var i = 0; i < old.attributes.length; i++) s.setAttribute(old.attributes[i].name, old.attributes[i].value);
+      if (old.src) {
+        return new Promise(function (ok) {
+          s.onload = s.onerror = ok;
+          old.replaceWith(s);
+        }).then(next);
+      }
       s.textContent = old.textContent;
       old.replaceWith(s);
-    });
+      return next();
+    }
+    return next();
   }
 
   function esc(t) {
@@ -125,7 +137,10 @@
         out.innerHTML = indexHtml(s, items);
       } else if (ok.length) {
         out.innerHTML = ok[0];
-        run(out);
+        return run(out).then(function () {
+          document.dispatchEvent(new CustomEvent('ct-members-ready', { detail: window.ctMembers }));
+          return true;
+        });
       } else {
         out.innerHTML = deniedHtml();
       }
@@ -145,7 +160,37 @@
       if (!s || !s.groups[group]) return Promise.reject(new Error('no key for ' + group));
       return crypto.subtle.importKey('raw', ub64(s.groups[group]), 'AES-GCM', false, usages || ['encrypt', 'decrypt']);
     },
-    signOut: signOut
+    signOut: signOut,
+    // call the observing server: ctMembers.api('/api/telescopes', {method: 'POST', body: {...}})
+    api: function (path, opt) {
+      var s = load();
+      opt = opt || {};
+      if (!s || !s.api) {
+        var e = new Error(T('Please sign out and sign in again.', 'Lütfen çıkış yapıp yeniden giriş yapın.'));
+        e.status = 401;
+        return Promise.reject(e);
+      }
+      var headers = { 'Authorization': 'Bearer ' + s.api.token };
+      var body = opt.body;
+      if (body !== undefined && !(typeof body === 'string')) { body = JSON.stringify(body); headers['Content-Type'] = 'application/json'; }
+      return fetch(s.api.url + path, { method: opt.method || 'GET', headers: headers, body: body, signal: opt.signal })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            var j = null;
+            try { j = t ? JSON.parse(t) : null; } catch (x) {}
+            if (!r.ok) {
+              var e = new Error((j && j.hata) || T('Server error ', 'Sunucu hatası ') + r.status);
+              e.status = r.status;
+              throw e;
+            }
+            return j;
+          });
+        }, function () {
+          var e = new Error(T('The observing server cannot be reached right now.', 'Gözlem sunucusuna şu an ulaşılamıyor.'));
+          e.status = 0;
+          throw e;
+        });
+    }
   };
 
   function signOut() {

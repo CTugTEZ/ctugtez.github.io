@@ -13,6 +13,8 @@ How it works
   - Removing a person (or taking them out of a group) gives the affected groups new keys
     and re-encrypts everything, so their saved keys stop working. Old versions in the git
     history stay readable to people who could read them then.
+  - Personal groups (u:<user>) are never rotated: their key encrypts the person's own data on
+    the observing server (the journal), which a new key would make unreadable.
 
 The secrets and the plain sources live OUTSIDE the public repo, in the private folder
 (default ~/repos/ctugtez-private, or set CTT_PRIVATE):
@@ -22,13 +24,16 @@ The secrets and the plain sources live OUTSIDE the public repo, in the private f
   js/*.js          scripts a page lists in "scripts"; they are encrypted into the page
   cache.json       last ciphertexts, so unchanged pages do not change in git
 
+Each person also gets a random API token for the observing server (API_URL); it travels inside
+their vault entry, and the server only gets SHA-256 hashes of the tokens (API_USERS).
+
 usage (run from anywhere; every change rebuilds the site):
   python3 _build/members.py init
   python3 _build/members.py add USER --name "Full Name" [--groups team,admin]
   python3 _build/members.py passwd USER [--rotate]     new password (lost or leaked)
   python3 _build/members.py groups USER team,admin     set a person's groups
   python3 _build/members.py remove USER
-  python3 _build/members.py rotate [GROUP ...]          new keys for groups (default: all)
+  python3 _build/members.py rotate [GROUP ...]          new keys for groups (default: all shared groups)
   python3 _build/members.py list
   python3 _build/members.py publish                     commit and push members/ (site repo)
 """
@@ -39,6 +44,9 @@ PRIVATE = os.environ.get('CTT_PRIVATE', os.path.expanduser('~/repos/ctugtez-priv
 STATE = os.path.join(PRIVATE, 'members.json')
 CACHE = os.path.join(PRIVATE, 'cache.json')
 ITER = 600_000
+# the observing server (home server, Tailscale Funnel); every person gets a token for it
+API_URL = os.environ.get('CTT_API', 'https://ctt-macair.tailba04ff.ts.net/gozlem')
+API_USERS = os.environ.get('CTT_API_USERS', os.path.expanduser('~/apps/gozlem/veri/uyeler.json'))
 ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'      # no 0/o, 1/l/i
 GROUP_TITLES = {'team': ['Team', 'Ekip'], 'admin': ['Admin', 'Yönetim']}
 esc = html.escape
@@ -159,6 +167,19 @@ def members_table(st, tr):
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
+def export_api_users(st):
+    """Token hashes for the observing server (it re-reads the file when it changes)."""
+    if not os.path.isdir(os.path.dirname(API_USERS)):
+        return
+    users = {hashlib.sha256(rec['api'].encode()).hexdigest(): {'u': u, 'name': rec['name'], 'groups': user_groups(st, u)}
+             for u, rec in st['users'].items()}
+    tmp = API_USERS + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(users, f, ensure_ascii=False, indent=1)
+    os.chmod(tmp, 0o640)
+    os.replace(tmp, API_USERS)
+
+
 def build(Page, V, bilingual, root):
     """Called by build.py: writes members/ and tr/members/ (pages + vault)."""
     if not os.path.isdir(PRIVATE):
@@ -167,11 +188,16 @@ def build(Page, V, bilingual, root):
     st = load_state()
     pages = load_pages()
     sealer = Sealer()
+    if any('api' not in rec for rec in st['users'].values()):
+        for rec in st['users'].values():
+            rec.setdefault('api', secrets.token_urlsafe(32))
+        save_state(st)
+    export_api_users(st)
 
     # vault: one sealed entry per person
     vault = {'v': st['version'], 'users': {}}
     for u, rec in sorted(st['users'].items()):
-        payload = {'u': u, 'name': rec['name'], 'v': st['version'],
+        payload = {'u': u, 'name': rec['name'], 'v': st['version'], 'api': {'url': API_URL, 'token': rec['api']},
                    'groups': {g: st['groups'][g]['key'] for g in user_groups(st, u)}}
         i = uid(u)
         entry = sealer('vault:' + u, ub64(rec['kek']), json.dumps(payload, ensure_ascii=False).encode(), 'vault:' + i)
@@ -408,7 +434,8 @@ def main(argv):
         groups = [g.strip() for g in args.groups.split(',') if g.strip()]
         need_groups(st, groups)
         password = new_password()
-        rec = {'name': args.name.strip(), 'groups': groups, 'created': datetime.date.today().isoformat()}
+        rec = {'name': args.name.strip(), 'groups': groups, 'created': datetime.date.today().isoformat(),
+               'api': secrets.token_urlsafe(32)}
         set_password(rec, password)
         st['users'][user] = rec
         new_group(st, 'u:' + user)
@@ -421,7 +448,9 @@ def main(argv):
         password = new_password()
         set_password(st['users'][args.user], password)
         if args.rotate:            # the old password may be known to someone else
-            rotate(st, user_groups(st, args.user))
+            # not the personal group: its key encrypts the person's own data (journal); a new key would lock it
+            rotate(st, st['users'][args.user]['groups'])
+            st['users'][args.user]['api'] = secrets.token_urlsafe(32)
         save_state(st)
         rebuild()
         show_password(args.user, password)
@@ -448,7 +477,7 @@ def main(argv):
         print(f'removed {args.user}; new keys for {", ".join(groups) or "no groups"}')
 
     elif args.cmd == 'rotate':
-        groups = args.group or list(st['groups'])
+        groups = args.group or [g for g in st['groups'] if not g.startswith('u:')]
         need_groups(st, [g for g in groups if not g.startswith('u:')])
         rotate(st, groups)
         save_state(st)
