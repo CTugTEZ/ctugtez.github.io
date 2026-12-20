@@ -20,7 +20,7 @@ import glob, html, json, math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
 SITE = 'https://ctugtez.github.io'
-V = '2026121317'                      # bump after changing CSS/JS so browsers refetch
+V = '2026122001'                      # bump after changing CSS/JS so browsers refetch
 CV = '/assets/files/Cihan_Tugrul_Tezcan_CV_112026.pdf'
 
 pubs = json.load(open(os.path.join(HERE, 'pubs.json')))
@@ -171,7 +171,7 @@ class Page:
     def T(self, en, tr):
         return tr if self.tr else en
 
-    def head(self, title, desc):
+    def head(self, title, desc, robots=None):
         T = self.T
         # English pages only: send first-time visitors whose browser prefers Turkish to the Turkish page,
         # and respect the language picked earlier with the switch (?lang=en always stays English).
@@ -192,7 +192,8 @@ class Page:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{esc(title)}</title>{redirect}
-  <meta name="description" content="{esc(desc)}">
+  <meta name="description" content="{esc(desc)}">{f'''
+  <meta name="robots" content="{robots}">''' if robots else ''}
   <meta name="author" content="Cihan Tuğrul Tezcan">
   <meta name="theme-color" content="#EEF1F4">
   <link rel="canonical" href="{SITE}{self.url_path}">
@@ -264,7 +265,8 @@ class Page:
   <footer class="footer">
     <div class="wrap footer-inner">
       <p>© 2026 Cihan Tuğrul Tezcan · <a href="{T('https://creativecommons.org/licenses/by-nc/4.0/', 'https://creativecommons.org/licenses/by-nc/4.0/deed.tr')}" rel="license noopener">CC BY-NC 4.0</a></p>
-      <a href="/gizlilik/">{T('Privacy &amp; terms', 'Gizlilik ve koşullar')}</a>
+      <p class="footer-links"><a href="{'/tr' if self.tr else ''}/members/">{T('Members', 'Ekip girişi')}</a>
+        <a href="/gizlilik/">{T('Privacy &amp; terms', 'Gizlilik ve koşullar')}</a></p>
     </div>
   </footer>
 
@@ -667,3 +669,8 @@ for lang in ('en', 'tr'):
     tools_index(lang)
     for t in TOOLS:
         tool_page(lang, t)
+
+# members area (encrypted pages; needs the private folder, see members.py)
+sys.path.insert(0, HERE)
+import members
+members.build(Page, V, bilingual, ROOT)

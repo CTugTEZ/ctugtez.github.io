@@ -53,3 +53,22 @@ Originally started from the vCard template by codewithsadee (see `LICENSE`); the
 `LICENSE` (MIT) covers only that original template code. The texts, tools and other original content are
 © 2026 Cihan Tuğrul Tezcan and licensed under CC BY-NC 4.0 (see `LICENSE-CONTENT.md` and
 https://ctugtez.github.io/gizlilik/#citation).
+
+## Members area
+
+`/members/` holds pages only invited people can read. GitHub Pages cannot check passwords, so
+`_build/members.py` encrypts the pages (AES-256-GCM, one key per group) and `assets/js/members.js`
+decrypts them in the browser after sign-in (PBKDF2-SHA256 from the password opens the person's
+entry in `members/vault.json`). Plain sources, keys and the list of people live outside this repo
+in a private folder (`~/repos/ctugtez-private`, or `CTT_PRIVATE`); without it, `build.py` leaves
+the members pages untouched.
+
+```sh
+python3 _build/members.py add USER --name "Full Name" [--groups team,admin]   # prints the password once
+python3 _build/members.py remove USER          # also gives the groups new keys
+python3 _build/members.py publish              # commit and push members/
+```
+
+Pages are `pages/<slug>.html` in the private folder with a `<!--page {json}-->` header
+(`slug`, `order`, `title`, `summary`, optional `groups`, `scripts`). See the top of `members.py`.
+

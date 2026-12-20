@@ -470,6 +470,23 @@ ion-icon { font-size: 1.1em; }
 }
 
 
+/* ---------------------------------------------------------------- members area */
+.footer-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+.members-bar { background: var(--paper); border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: var(--t-s); }
+.members-bar-inner { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .5rem; }
+.members-who { color: var(--graphite); display: flex; gap: .9rem; align-items: baseline; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; text-decoration: underline;
+  text-decoration-color: var(--rule); text-underline-offset: .2em; cursor: pointer; }
+.link-btn:hover { color: var(--halpha); text-decoration-color: currentColor; }
+.members-form { display: grid; gap: 1rem; max-width: 24rem; }
+.members-form .form-btn { justify-self: start; }
+.members-check { display: flex; gap: .5rem; align-items: center; font-size: var(--t-s); color: var(--graphite); }
+.members-msg { color: var(--halpha); font-family: var(--sans); font-weight: 500; }
+.members-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: var(--t-s); margin-bottom: 1.5rem; }
+.members-table th, .members-table td { padding: .4rem .6rem .4rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.members-table thead th { color: var(--graphite); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+
 /* ---------------------------------------------------------------- responsive */
 
 @media (min-width: 37.5em) {
