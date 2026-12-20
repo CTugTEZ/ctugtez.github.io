@@ -710,3 +710,29 @@ ion-icon { font-size: 1.1em; }
 .members-code .field { flex: 1 1 10rem; }
 .members-pw .members-form + .members-form { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
 .members-pw [hidden], .gz-disa [hidden] { display: none !important; }
+/* grafik açıklamaları */
+.gz-lejant { font-family: var(--sans); font-size: 10px; fill: var(--graphite); }
+.gz-lejant-kutu { stroke: var(--rule); stroke-width: 1; }
+.gz-karanlik { fill: var(--paper); }
+rect.gz-fld-fov.gz-lejant-kutu { stroke: var(--graphite); }
+.gz-disa-liste { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .45rem; }
+/* gece planı: zaman çizelgesi, özet, öneriler */
+.gz-h3 { font-family: var(--sans); font-size: var(--t-m); font-weight: 600; margin: 1.25rem 0 .4rem; }
+.gz-blok { stroke: var(--paper); stroke-width: 1; }
+.gz-blok-p5 { fill: #17213A; }
+.gz-blok-p4 { fill: #2A5A8F; }
+.gz-blok-p3 { fill: #4F82B8; }
+.gz-blok-p2 { fill: #8FB0D3; stroke: #4F82B8; }
+.gz-blok-p1 { fill: #B4C8DE; stroke: #8FB0D3; }
+.gz-blok-sabit { stroke: var(--halpha); stroke-width: 2; }
+.gz-plan-ozet { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: .5rem 0 .25rem; font-family: var(--sans); }
+.gz-plan-ozet div { display: flex; flex-direction: column; }
+.gz-plan-ozet span { font-size: var(--t-xs); color: var(--graphite); }
+.gz-plan-ozet b { font-size: var(--t-m); font-weight: 600; }
+.gz-oneri { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; font-size: var(--t-s); }
+.gz-oneri li { padding: .45rem .7rem; border-left: 3px solid var(--rule); background: var(--paper); }
+.gz-oneri-uyari { border-left-color: var(--halpha) !important; }
+.gz-oneri-oneri { border-left-color: #2F6FA8 !important; }
+.gz-oneri-tur { font-family: var(--sans); font-weight: 600; font-size: var(--t-xs); margin-right: .35rem; }
+.gz-oneri-uyari .gz-oneri-tur { color: var(--halpha); }
+@media print { .gz-oneri .link-btn { display: none; } }
