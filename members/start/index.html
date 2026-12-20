@@ -38,7 +38,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/assets/css/site.css?v=2026122103">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026122104">
 </head>
 
 <body>
@@ -69,7 +69,7 @@
       <div class="wrap members-bar-inner">
         <a href="/members/">Members</a>
         <span class="members-who"><span data-members-name></span>
-          <button type="button" class="link-btn" data-members-pwbtn aria-expanded="false" aria-controls="members-pw">Change password</button>
+          <button type="button" class="link-btn" data-members-pwbtn aria-expanded="false" aria-controls="members-pw">Account</button>
           <button type="button" class="link-btn" data-members-logout>Sign out</button></span>
       </div>
     </div>
@@ -77,6 +77,24 @@
     <div class="members-pw" id="members-pw" data-members-pw hidden>
       <div class="wrap row">
         <div class="body">
+          <form class="form members-form" data-members-mailform novalidate>
+            <h2 class="members-pw-title">E-mail</h2>
+            <p class="form-note" data-members-mailnow></p>
+            <label class="field"><span>E-mail address</span>
+              <input class="form-input" name="adres" type="email" autocomplete="email" spellcheck="false"></label>
+            <div class="members-pw-actions">
+              <button class="form-btn" type="submit" data-members-mailsend>Send confirmation code</button>
+              <button type="button" class="link-btn" data-members-maildel hidden>Remove address</button>
+            </div>
+            <div class="members-code" data-members-mailcode hidden>
+              <label class="field"><span>Code from the e-mail</span>
+                <input class="form-input" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+              <button type="button" class="form-btn" data-members-mailok>Confirm</button>
+            </div>
+            <p class="members-msg" data-members-mailmsg role="status" hidden></p>
+            <p class="form-note">A confirmed address lets you e-mail yourself exported lists and plans, and protects your password: changing it then needs a code sent here, and you are told when it changes. Only you see the address.</p>
+          </form>
+
           <form class="form members-form" data-members-pwform novalidate>
             <h2 class="members-pw-title">Change your password</h2>
             <input type="text" name="username" autocomplete="username" hidden>
@@ -91,6 +109,8 @@
             <p class="members-pw-suggest" data-members-pwshow hidden></p>
             <label class="members-check"><input type="checkbox" name="renew" checked>
               Sign out my other devices from the observing tools</label>
+            <label class="field" data-members-pwcode hidden><span>Code sent to your e-mail</span>
+              <input class="form-input" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
             <p class="members-msg" data-members-pwmsg role="status" hidden></p>
             <div class="members-pw-actions">
               <button class="form-btn" type="submit" data-members-pwsubmit>Change password</button>
@@ -141,9 +161,9 @@
     </div>
   </footer>
 
-  <script src="/assets/js/ziyaret.js?v=2026122103"></script>
-  <script src="/assets/js/script.js?v=2026122103"></script>
-  <script src="/assets/js/members.js?v=2026122103"></script>
+  <script src="/assets/js/ziyaret.js?v=2026122104"></script>
+  <script src="/assets/js/script.js?v=2026122104"></script>
+  <script src="/assets/js/members.js?v=2026122104"></script>
 
 </body>
 

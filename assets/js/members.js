@@ -205,7 +205,7 @@
   // site builder's public key (vault.json "pk"); the observing server only relays it. See members.py.
   var pwBox = $('[data-members-pw]'), pwForm = $('[data-members-pwform]'), pwMsg = $('[data-members-pwmsg]');
   var pwBtn = bar.querySelector('[data-members-pwbtn]'), pwSubmit = $('[data-members-pwsubmit]'), pwPoll = null;
-  var ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+  var ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789', pwKod = null;     // pwKod: null (not asked yet) | 'gerekli' | 'yok' 
 
   function b64(buf) {
     var a = new Uint8Array(buf), t = '';
@@ -226,8 +226,8 @@
   function pwToggle(open) {
     pwBox.hidden = !open;
     pwBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { var s = load(); pwForm.username.value = s ? s.u : ''; pwForm.current.focus(); }
-    else { pwForm.reset(); pwSay(''); $('[data-members-pwshow]').hidden = true; }
+    if (open) { var s = load(); pwForm.username.value = s ? s.u : ''; mailYukle(); }
+    else { pwForm.reset(); pwSay(''); $('[data-members-pwshow]').hidden = true; $('[data-members-pwcode]').hidden = true; pwKod = null; }
   }
   pwBtn.addEventListener('click', function () { pwToggle(pwBox.hidden); });
   $('[data-members-pwcancel]').addEventListener('click', function () { pwToggle(false); });
@@ -260,6 +260,8 @@
   }
   function pwBitti(renewed) {
     pwForm.reset();
+    pwKod = null;
+    $('[data-members-pwcode]').hidden = true;
     $('[data-members-pwshow]').hidden = true;
     pwSubmit.disabled = false;
     pwSay(T('Your password has been changed. The site needs a minute or two to publish it; sign in with the new password from now on.',
@@ -281,6 +283,29 @@
     if (norm(n1) === norm(cur)) return pwSay(T('The new password is the same as the current one.', 'Yeni şifre mevcut şifreyle aynı.'));
     if (norm(n1).indexOf(s.u.replace(/[^a-z0-9]/g, '')) >= 0) return pwSay(T('Do not put your user name in the password.', 'Kullanıcı adınızı şifreye koymayın.'));
     pwSubmit.disabled = true;
+    var kodAlan = $('[data-members-pwcode]');
+    if (!pwKod) {
+      // a confirmed e-mail address means a code is needed: ask the server to send one first
+      pwSay(T('Checking…', 'Denetleniyor…'));
+      return window.ctMembers.api('/api/sifre/kod', { method: 'POST', body: { dil: data.lang } }).then(function (r) {
+        pwKod = r && r.gerekli ? 'gerekli' : 'yok';
+        if (pwKod === 'gerekli') {
+          kodAlan.hidden = false;
+          pwSubmit.disabled = false;
+          pwForm.kod.focus();
+          return pwSay(T('A code was sent to ', 'Kod şu adrese gönderildi: ') + r.adres + T('. Enter it and press “Change password” again.', '. Kodu girip “Şifreyi değiştir”e yeniden basın.'), true);
+        }
+        pwSifreGonder(s, cur, n1, '');
+      }, function (e) { pwSubmit.disabled = false; pwSay(e.message); });
+    }
+    if (pwKod === 'gerekli' && !/^\d{6}$/.test(pwForm.kod.value.replace(/\D/g, ''))) {
+      pwSubmit.disabled = false;
+      return pwSay(T('Enter the 6-digit code from the e-mail.', 'E-postadaki 6 haneli kodu girin.'));
+    }
+    pwSifreGonder(s, cur, n1, pwForm.kod.value.replace(/\D/g, ''));
+  });
+
+  function pwSifreGonder(s, cur, n1, kod) {
     pwSay(T('Checking…', 'Denetleniyor…'));
     var id, entry, oldKek, renew = pwForm.renew.checked, salt = crypto.getRandomValues(new Uint8Array(16)), ITER = 600000;
     Promise.all([uid(s.u), fetch('/members/vault.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
@@ -303,7 +328,7 @@
       var body = JSON.stringify({ u: s.u, o: b64(oldKek), s: b64(salt), i: ITER, k: b64(r[0]), r: renew ? 1 : 0 });
       return crypto.subtle.encrypt({ name: 'RSA-OAEP' }, r[1], enc.encode(body));
     }).then(function (ct) {
-      return window.ctMembers.api('/api/sifre', { method: 'POST', body: { sifreli: b64(ct) } });
+      return window.ctMembers.api('/api/sifre', { method: 'POST', body: { sifreli: b64(ct), kod: kod, dil: data.lang } });
     }).then(function () {
       pwSay(T('Sent. Waiting for the site to publish it…', 'Gönderildi. Sitenin yayımlaması bekleniyor…'));
       pwBekle(renew, 0);
@@ -314,7 +339,56 @@
           : e.message === 'vault' ? T('The members data could not be loaded. Try again.', 'Ekip alanı verisi yüklenemedi. Yeniden deneyin.')
           : e.message);
     });
+  }
+
+  // ---------------------------------------------------------------- e-mail address (kept on the observing server)
+  var mailForm = $('[data-members-mailform]'), mailMsg = $('[data-members-mailmsg]'), mailDurum = null;
+  function mailSay(text, ok) { mailMsg.textContent = text || ''; mailMsg.hidden = !text; mailMsg.classList.toggle('members-msg-ok', !!ok); }
+  function mailGoster(d) {
+    mailDurum = d;
+    var simdi = $('[data-members-mailnow]');
+    if (!d.hazir) {
+      simdi.textContent = T('Sending e-mail is not set up on the server yet; you can add your address later.', 'Sunucuda e-posta gönderimi henüz ayarlanmadı; adresinizi daha sonra ekleyebilirsiniz.');
+      mailForm.adres.disabled = $('[data-members-mailsend]').disabled = true;
+    } else {
+      mailForm.adres.disabled = $('[data-members-mailsend]').disabled = false;
+      simdi.textContent = d.adres ? T('Confirmed address: ', 'Doğrulanmış adres: ') + d.adres : T('No address yet.', 'Henüz adres yok.');
+    }
+    $('[data-members-maildel]').hidden = !d.adres;
+    $('[data-members-mailcode]').hidden = !d.bekleyen;
+    if (d.bekleyen && !mailForm.adres.value) mailForm.adres.value = d.bekleyen;
+  }
+  function mailYukle() {
+    mailSay('');
+    return window.ctMembers.api('/api/eposta').then(mailGoster, function (e) { mailSay(e.message); });
+  }
+  mailForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var adres = mailForm.adres.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(adres)) return mailSay(T('Enter a valid e-mail address.', 'Geçerli bir e-posta adresi girin.'));
+    mailSay(T('Sending…', 'Gönderiliyor…'));
+    window.ctMembers.api('/api/eposta', { method: 'POST', body: { adres: adres, dil: data.lang } }).then(function () {
+      $('[data-members-mailcode]').hidden = false;
+      mailForm.kod.focus();
+      mailSay(T('A 6-digit code was sent to ', '6 haneli bir kod gönderildi: ') + adres + T('. It works for 15 minutes; check your spam folder too.', '. 15 dakika geçerli; istenmeyen klasörüne de bakın.'), true);
+    }, function (e) { mailSay(e.message); });
   });
+  $('[data-members-mailok]').addEventListener('click', function () {
+    window.ctMembers.api('/api/eposta/dogrula', { method: 'POST', body: { kod: mailForm.kod.value, dil: data.lang } }).then(function (r) {
+      mailForm.kod.value = '';
+      mailGoster({ hazir: true, adres: r.adres, bekleyen: null });
+      mailSay(T('Address confirmed.', 'Adres doğrulandı.'), true);
+    }, function (e) { mailSay(e.message); });
+  });
+  $('[data-members-maildel]').addEventListener('click', function () {
+    if (!confirm(T('Remove your e-mail address?', 'E-posta adresiniz kaldırılsın mı?'))) return;
+    window.ctMembers.api('/api/eposta', { method: 'DELETE' }).then(function () {
+      mailForm.adres.value = '';
+      mailGoster({ hazir: mailDurum ? mailDurum.hazir : true, adres: null, bekleyen: null });
+      mailSay(T('Address removed.', 'Adres kaldırıldı.'), true);
+    }, function (e) { mailSay(e.message); });
+  });
+  window.ctMembers.hesap = function () { pwToggle(true); pwBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   // ---------------------------------------------------------------- sign in
   function fail(text) {

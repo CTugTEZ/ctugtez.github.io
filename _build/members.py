@@ -298,7 +298,7 @@ def shell(Page, V, lang, path, slug, blobs):
       <div class="wrap members-bar-inner">
         <a href="{base}">{T('Members', 'Ekip alanı')}</a>
         <span class="members-who"><span data-members-name></span>
-          <button type="button" class="link-btn" data-members-pwbtn aria-expanded="false" aria-controls="members-pw">{T('Change password', 'Şifre değiştir')}</button>
+          <button type="button" class="link-btn" data-members-pwbtn aria-expanded="false" aria-controls="members-pw">{T('Account', 'Hesap')}</button>
           <button type="button" class="link-btn" data-members-logout>{T('Sign out', 'Çıkış yap')}</button></span>
       </div>
     </div>
@@ -306,6 +306,25 @@ def shell(Page, V, lang, path, slug, blobs):
     <div class="members-pw" id="members-pw" data-members-pw hidden>
       <div class="wrap row">
         <div class="body">
+          <form class="form members-form" data-members-mailform novalidate>
+            <h2 class="members-pw-title">{T('E-mail', 'E-posta')}</h2>
+            <p class="form-note" data-members-mailnow></p>
+            <label class="field"><span>{T('E-mail address', 'E-posta adresi')}</span>
+              <input class="form-input" name="adres" type="email" autocomplete="email" spellcheck="false"></label>
+            <div class="members-pw-actions">
+              <button class="form-btn" type="submit" data-members-mailsend>{T('Send confirmation code', 'Doğrulama kodu gönder')}</button>
+              <button type="button" class="link-btn" data-members-maildel hidden>{T('Remove address', 'Adresi kaldır')}</button>
+            </div>
+            <div class="members-code" data-members-mailcode hidden>
+              <label class="field"><span>{T('Code from the e-mail', 'E-postadaki kod')}</span>
+                <input class="form-input" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+              <button type="button" class="form-btn" data-members-mailok>{T('Confirm', 'Doğrula')}</button>
+            </div>
+            <p class="members-msg" data-members-mailmsg role="status" hidden></p>
+            <p class="form-note">{T('A confirmed address lets you e-mail yourself exported lists and plans, and protects your password: changing it then needs a code sent here, and you are told when it changes. Only you see the address.',
+                                     'Doğrulanmış bir adresle dışa aktardığınız liste ve planları kendinize e-postayla gönderebilirsiniz; şifreniz de korunur: değiştirmek için buraya gelen bir kod gerekir ve değiştiğinde haber alırsınız. Adresi yalnızca siz görürsünüz.')}</p>
+          </form>
+
           <form class="form members-form" data-members-pwform novalidate>
             <h2 class="members-pw-title">{T('Change your password', 'Şifrenizi değiştirin')}</h2>
             <input type="text" name="username" autocomplete="username" hidden>
@@ -321,6 +340,8 @@ def shell(Page, V, lang, path, slug, blobs):
             <p class="members-pw-suggest" data-members-pwshow hidden></p>
             <label class="members-check"><input type="checkbox" name="renew" checked>
               {T('Sign out my other devices from the observing tools', 'Diğer cihazlarımı gözlem araçlarından çıkar')}</label>
+            <label class="field" data-members-pwcode hidden><span>{T('Code sent to your e-mail', 'E-postanıza gelen kod')}</span>
+              <input class="form-input" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
             <p class="members-msg" data-members-pwmsg role="status" hidden></p>
             <div class="members-pw-actions">
               <button class="form-btn" type="submit" data-members-pwsubmit>{T('Change password', 'Şifreyi değiştir')}</button>

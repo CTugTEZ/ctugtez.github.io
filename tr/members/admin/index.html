@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/assets/css/site.css?v=2026122103">
+  <link rel="stylesheet" href="/assets/css/site.css?v=2026122104">
 </head>
 
 <body>
@@ -60,7 +60,7 @@
       <div class="wrap members-bar-inner">
         <a href="/tr/members/">Ekip alanı</a>
         <span class="members-who"><span data-members-name></span>
-          <button type="button" class="link-btn" data-members-pwbtn aria-expanded="false" aria-controls="members-pw">Şifre değiştir</button>
+          <button type="button" class="link-btn" data-members-pwbtn aria-expanded="false" aria-controls="members-pw">Hesap</button>
           <button type="button" class="link-btn" data-members-logout>Çıkış yap</button></span>
       </div>
     </div>
@@ -68,6 +68,24 @@
     <div class="members-pw" id="members-pw" data-members-pw hidden>
       <div class="wrap row">
         <div class="body">
+          <form class="form members-form" data-members-mailform novalidate>
+            <h2 class="members-pw-title">E-posta</h2>
+            <p class="form-note" data-members-mailnow></p>
+            <label class="field"><span>E-posta adresi</span>
+              <input class="form-input" name="adres" type="email" autocomplete="email" spellcheck="false"></label>
+            <div class="members-pw-actions">
+              <button class="form-btn" type="submit" data-members-mailsend>Doğrulama kodu gönder</button>
+              <button type="button" class="link-btn" data-members-maildel hidden>Adresi kaldır</button>
+            </div>
+            <div class="members-code" data-members-mailcode hidden>
+              <label class="field"><span>E-postadaki kod</span>
+                <input class="form-input" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
+              <button type="button" class="form-btn" data-members-mailok>Doğrula</button>
+            </div>
+            <p class="members-msg" data-members-mailmsg role="status" hidden></p>
+            <p class="form-note">Doğrulanmış bir adresle dışa aktardığınız liste ve planları kendinize e-postayla gönderebilirsiniz; şifreniz de korunur: değiştirmek için buraya gelen bir kod gerekir ve değiştiğinde haber alırsınız. Adresi yalnızca siz görürsünüz.</p>
+          </form>
+
           <form class="form members-form" data-members-pwform novalidate>
             <h2 class="members-pw-title">Şifrenizi değiştirin</h2>
             <input type="text" name="username" autocomplete="username" hidden>
@@ -82,6 +100,8 @@
             <p class="members-pw-suggest" data-members-pwshow hidden></p>
             <label class="members-check"><input type="checkbox" name="renew" checked>
               Diğer cihazlarımı gözlem araçlarından çıkar</label>
+            <label class="field" data-members-pwcode hidden><span>E-postanıza gelen kod</span>
+              <input class="form-input" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></label>
             <p class="members-msg" data-members-pwmsg role="status" hidden></p>
             <div class="members-pw-actions">
               <button class="form-btn" type="submit" data-members-pwsubmit>Şifreyi değiştir</button>
@@ -132,9 +152,9 @@
     </div>
   </footer>
 
-  <script src="/assets/js/ziyaret.js?v=2026122103"></script>
-  <script src="/assets/js/script.js?v=2026122103"></script>
-  <script src="/assets/js/members.js?v=2026122103"></script>
+  <script src="/assets/js/ziyaret.js?v=2026122104"></script>
+  <script src="/assets/js/script.js?v=2026122104"></script>
+  <script src="/assets/js/members.js?v=2026122104"></script>
 
 </body>
 
