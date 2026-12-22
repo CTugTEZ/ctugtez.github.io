@@ -47,7 +47,7 @@ Changing one's own password (signed in, "Change password" in the members bar)
   current key matches members.json, then rebuilds and publishes. A changed or replayed request
   fails that check, so a compromised observing server cannot change anyone's password.
 """
-import base64, datetime, glob, hashlib, hmac, html, json, os, re, secrets, subprocess, sys, time
+import base64, datetime, glob, hashlib, hmac, html, json, mimetypes, os, re, secrets, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRIVATE = os.environ.get('CTT_PRIVATE', os.path.expanduser('~/repos/ctugtez-private'))
@@ -180,6 +180,7 @@ def load_pages():
         meta['body'] = src[m.end():]
         meta.setdefault('groups', ['team'])
         meta.setdefault('scripts', [])
+        meta.setdefault('embed', {})
         meta.setdefault('order', 100)
         assert re.fullmatch(r'[a-z0-9-]+', meta['slug']), path + ': slug must be a-z, 0-9, -'
         pages.append(meta)
@@ -260,7 +261,7 @@ def build(Page, V, bilingual, root):
 
         for p in pages:
             body = bilingual(p['body'].replace('<!--members-table-->', members_table(st, tr)), tr)
-            scripts = ''.join(f'\n<script>\n{open(os.path.join(PRIVATE, "js", s)).read()}\n</script>' for s in p['scripts'])
+            scripts = embed_files(p) + ''.join(f'\n<script>\n{open(os.path.join(PRIVATE, "js", s)).read()}\n</script>' for s in p['scripts'])
             inner = f'''<div class="wrap row page-head">
   <p class="gutter crumb"><a href="{base}">{T('Members', 'Ekip alanı')}</a></p>
   <div class="body">
@@ -280,6 +281,23 @@ def build(Page, V, bilingual, root):
             shell(Page, V, lang, f'/members/{p["slug"]}/', p['slug'], blobs)
 
     sealer.save()
+
+
+def embed_files(p):
+    """Page header "embed": {"name.ext": "~/path"} -> files read at build time, encrypted with the page
+    and exposed to its scripts as window.ctEmbed = [{ad, tip, b64}] (in header order)."""
+    out = []
+    for name, src in p['embed'].items():
+        assert re.fullmatch(r'[\w.-]{1,80}', name), f'{p["slug"]}: bad embed name {name!r}'
+        path = os.path.expanduser(src)
+        if not os.path.isfile(path):
+            sys.exit(f'members: page {p["slug"]}: embedded file not found: {src}')
+        data = open(path, 'rb').read()
+        assert len(data) <= 5 * 1024 * 1024, f'{p["slug"]}: {name} is over 5 MB'
+        out.append({'ad': name, 'tip': mimetypes.guess_type(name)[0] or 'application/octet-stream', 'b64': b64(data)})
+    if not out:
+        return ''
+    return '\n<script>\nwindow.ctEmbed = ' + json.dumps(out).replace('</', '<\\/') + ';\n</script>'
 
 
 def shell(Page, V, lang, path, slug, blobs):
